@@ -1,0 +1,622 @@
+{% extends "base.html" %}
+{% block title %}Modifier le stock{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête avec navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'pharmacie:liste_medicaments' %}" class="text-decoration-none">Pharmacie</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'pharmacie:detail_medicament' medicament.id %}" class="text-decoration-none">{{ medicament.nom }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Gestion du stock</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-primary mb-2">Gestion du stock</h1>
+            <p class="text-muted mb-0">Ajustez le stock du médicament <strong>{{ medicament.nom }}</strong></p>
+        </div>
+        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+            <i class="fas fa-boxes-stacked fa-2x text-primary"></i>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulaire principal -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-4 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-exchange-alt text-primary"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-semibold mb-1">Ajustement du stock</h2>
+                            <p class="text-muted mb-0">Ajoutez ou retirez des unités du stock</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <!-- Messages d'alerte -->
+                    {% if messages %}
+                    <div class="mb-5">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 rounded-3 shadow-sm d-flex align-items-center" role="alert">
+                            <i class="fas 
+                                {% if message.tags == 'success' %}fa-check-circle
+                                {% elif message.tags == 'danger' %}fa-exclamation-circle
+                                {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                                {% else %}fa-info-circle
+                                {% endif %} 
+                                me-3 fa-lg"></i>
+                            <div class="flex-grow-1">{{ message }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Carte d'informations du médicament -->
+                    <div class="card border-0 bg-light rounded-3 p-4 mb-5">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h4 class="fw-bold text-primary mb-2">{{ medicament.nom }}</h4>
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    {% if medicament.dci %}
+                                    <span class="badge bg-info rounded-pill">
+                                        <i class="fas fa-flask me-1"></i>{{ medicament.dci }}
+                                    </span>
+                                    {% endif %}
+                                    {% if medicament.forme %}
+                                    <span class="badge bg-secondary rounded-pill">
+                                        <i class="fas fa-capsules me-1"></i>{{ medicament.get_forme_display }}
+                                    </span>
+                                    {% endif %}
+                                    {% if medicament.dosage %}
+                                    <span class="badge bg-warning text-dark rounded-pill">
+                                        <i class="fas fa-weight me-1"></i>{{ medicament.dosage }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <small class="text-muted">Code CIP :</small>
+                                            <p class="fw-medium mb-0">{{ medicament.code_cip|default:"Non renseigné" }}</p>
+                                        </div>
+                                        <div class="mb-2">
+                                            <small class="text-muted">Laboratoire :</small>
+                                            <p class="fw-medium mb-0">{{ medicament.laboratoire|default:"Non spécifié" }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-2">
+                                            <small class="text-muted">Prix unitaire :</small>
+                                            <p class="fw-medium mb-0">{{ medicament.prix_unitaire }} €</p>
+                                        </div>
+                                        {% if medicament.prix_achat %}
+                                        <div class="mb-2">
+                                            <small class="text-muted">Prix d'achat :</small>
+                                            <p class="fw-medium mb-0">{{ medicament.prix_achat }} €</p>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="position-relative d-inline-block">
+                                    <div class="display-1 fw-bold {% if medicament.stock < 5 %}text-danger{% elif medicament.stock < 10 %}text-warning{% else %}text-success{% endif %}">
+                                        {{ medicament.stock }}
+                                    </div>
+                                    <div class="text-muted">unités disponibles</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulaire d'ajustement -->
+                    <form method="post" class="needs-validation" novalidate id="stockForm">
+                        {% csrf_token %}
+                        
+                        <!-- Section : Type d'opération -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-arrows-rotate me-2"></i>
+                                Type d'opération
+                            </h4>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="card h-100 border-2 border-success">
+                                        <div class="card-body text-center p-4">
+                                            <div class="bg-success bg-opacity-10 rounded-circle p-3 mb-3 d-inline-block">
+                                                <i class="fas fa-arrow-up fa-2x text-success"></i>
+                                            </div>
+                                            <h5 class="fw-bold text-success mb-2">Ajout au stock</h5>
+                                            <p class="text-muted small mb-3">
+                                                Augmentez le stock disponible (réception de commande, retour patient)
+                                            </p>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="action" id="actionAjout" value="ajout" checked>
+                                                <label class="form-check-label fw-medium" for="actionAjout">
+                                                    Sélectionner cette opération
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-4">
+                                    <div class="card h-100 border-2 border-danger">
+                                        <div class="card-body text-center p-4">
+                                            <div class="bg-danger bg-opacity-10 rounded-circle p-3 mb-3 d-inline-block">
+                                                <i class="fas fa-arrow-down fa-2x text-danger"></i>
+                                            </div>
+                                            <h5 class="fw-bold text-danger mb-2">Retrait du stock</h5>
+                                            <p class="text-muted small mb-3">
+                                                Réduisez le stock disponible (vente, prescription, péremption)
+                                            </p>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="action" id="actionRetrait" value="retrait">
+                                                <label class="form-check-label fw-medium" for="actionRetrait">
+                                                    Sélectionner cette opération
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section : Détails de l'opération -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-sliders me-2"></i>
+                                Détails de l'opération
+                            </h4>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="number" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="quantite" 
+                                               name="quantite" 
+                                               placeholder="50" 
+                                               min="1" 
+                                               required>
+                                        <label for="quantite" class="text-muted">
+                                            <i class="fas fa-hashtag me-2"></i>Quantité
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Nombre d'unités à ajouter ou retirer
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                id="motif" 
+                                                name="motif">
+                                            <option value="" selected>Sélectionner un motif...</option>
+                                            <option value="commande">Réception de commande</option>
+                                            <option value="inventaire">Correction d'inventaire</option>
+                                            <option value="retour_patient">Retour patient</option>
+                                            <option value="prescription">Prescription médicale</option>
+                                            <option value="vente">Vente directe</option>
+                                            <option value="perime">Produit périmé</option>
+                                            <option value="casse">Produit cassé/endommagé</option>
+                                            <option value="don">Don à un patient</option>
+                                            <option value="autre">Autre motif</option>
+                                        </select>
+                                        <label for="motif" class="text-muted">
+                                            <i class="fas fa-clipboard-list me-2"></i>Motif de l'opération
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <div class="form-floating">
+                                        <textarea class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                  id="commentaire" 
+                                                  name="commentaire" 
+                                                  placeholder="Détails supplémentaires..."
+                                                  style="height: 100px"></textarea>
+                                        <label for="commentaire" class="text-muted">
+                                            <i class="fas fa-comment me-2"></i>Commentaire
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Détails supplémentaires (numéro de lot, nom du patient, etc.)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section : Prévisualisation -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-calculator me-2"></i>
+                                Prévisualisation
+                            </h4>
+                            
+                            <div class="card border-0 bg-primary bg-opacity-5 rounded-3 p-4">
+                                <div class="row">
+                                    <div class="col-md-4 text-center">
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Stock actuel</small>
+                                            <span class="h3 fw-bold">{{ medicament.stock }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Opération</small>
+                                            <span class="h4 fw-bold" id="previewOperation">+0</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-center">
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Nouveau stock</small>
+                                            <span class="h2 fw-bold text-primary" id="previewNouveauStock">{{ medicament.stock }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Valeur estimée : <span id="previewValeur">0,00</span> €
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Alertes -->
+                        {% if medicament.stock < 5 %}
+                        <div class="alert alert-warning border-0 rounded-3 shadow-sm mb-5">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-warning bg-opacity-10 rounded-circle p-2 me-3">
+                                    <i class="fas fa-exclamation-triangle fa-lg text-warning"></i>
+                                </div>
+                                <div>
+                                    <h6 class="alert-heading fw-semibold mb-1">Attention : Stock faible !</h6>
+                                    <p class="mb-0 small">
+                                        Le stock actuel est inférieur à 5 unités. 
+                                        {% if medicament.seuil_alerte %}
+                                        Le seuil d'alerte est fixé à {{ medicament.seuil_alerte }} unités.
+                                        {% endif %}
+                                        Pensez à passer une commande.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if medicament.date_peremption %}
+                            {% now "Y-m-d" as today %}
+                            {% if medicament.date_peremption|date:"Y-m-d" <= today|add_days:30 %}
+                            <div class="alert alert-danger border-0 rounded-3 shadow-sm mb-5">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-danger bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-calendar-times fa-lg text-danger"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="alert-heading fw-semibold mb-1">Péremption proche !</h6>
+                                        <p class="mb-0 small">
+                                            Date de péremption : {{ medicament.date_peremption|date:"d/m/Y" }}
+                                            (dans {{ medicament.date_peremption|timeuntil }}).
+                                            Considérez retirer ce lot du stock.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% endif %}
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex justify-content-between pt-4 border-top">
+                            <a href="{% url 'pharmacie:detail_medicament' medicament.id %}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour au médicament
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-danger rounded-pill px-4 py-2 me-3">
+                                    <i class="fas fa-redo me-2"></i>Réinitialiser
+                                </button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm">
+                                    <i class="fas fa-check-circle me-2"></i>Valider l'ajustement
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panneau latéral d'informations -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white py-4">
+                    <h3 class="h5 fw-semibold mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Statistiques
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-box-open me-2"></i>État du stock
+                        </h6>
+                        <div class="card bg-light border-0 rounded-3 p-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Stock actuel :</span>
+                                <span class="fw-bold {% if medicament.stock < 5 %}text-danger{% elif medicament.stock < 10 %}text-warning{% else %}text-success{% endif %}">
+                                    {{ medicament.stock }}
+                                </span>
+                            </div>
+                            {% if medicament.seuil_alerte %}
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Seuil d'alerte :</span>
+                                <span class="fw-bold">{{ medicament.seuil_alerte }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="d-flex justify-content-between mb-3">
+                                <span class="text-muted">Valeur stock :</span>
+                                <span class="fw-bold text-success">
+                                    {% with total=medicament.stock|multiply:medicament.prix_unitaire %}
+                                        {{ total|floatformat:2 }} €
+                                    {% endwith %}
+                                </span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                {% with max_stock=medicament.stock|add:medicament.seuil_alerte|default:medicament.stock|add:20 %}
+                                <progress class="w-100" 
+                                     value="{{ medicament.stock }}"
+                                     max="{{ max_stock }}"
+                                     style="height: 8px;">
+                                </progress>
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-history me-2"></i>Historique récent
+                        </h6>
+                        <div class="list-group list-group-flush">
+                            {% for mouvement in mouvements_recent|slice:":3" %}
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-medium">
+                                        {% if mouvement.type == 'ajout' %}
+                                        <i class="fas fa-arrow-up text-success me-1"></i>
+                                        {% else %}
+                                        <i class="fas fa-arrow-down text-danger me-1"></i>
+                                        {% endif %}
+                                        {{ mouvement.quantite }} unité{{ mouvement.quantite|pluralize }}
+                                    </span>
+                                    <small class="text-muted">{{ mouvement.date|date:"d/m" }}</small>
+                                </div>
+                                <small class="text-muted">{{ mouvement.motif|default:"Sans motif" }}</small>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted small">Aucun mouvement récent</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-lightbulb me-2"></i>Recommandations
+                        </h6>
+                        <div class="alert alert-info border-0 small">
+                            <ul class="mb-0 ps-3">
+                                <li>Vérifiez la date de péremption avant ajout</li>
+                                <li>Notez toujours le motif des mouvements</li>
+                                <li>Pour les retraits, vérifiez le stock disponible</li>
+                                <li>Signalez les produits endommagés</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-warning bg-opacity-10 border-warning border-0 rounded-3 p-3">
+                        <h6 class="fw-semibold text-warning mb-2">
+                            <i class="fas fa-exclamation-circle me-2"></i>Important
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Les ajustements de stock sont traçables. 
+                            Toute modification doit être justifiée par un motif valable.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .focus-shadow:focus {
+        border-color: #4dabf7 !important;
+        box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15) !important;
+        outline: 0;
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .bg-opacity-5 {
+        background-color: rgba(13, 110, 253, 0.05) !important;
+    }
+    
+    .bg-opacity-10 {
+        background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    }
+    
+    .sticky-top {
+        position: -webkit-sticky;
+        position: sticky;
+    }
+    
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+    }
+    
+    .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    
+    .form-check-input:focus {
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+    }
+    
+    .display-1 {
+        font-size: 5rem;
+        font-weight: 300;
+        line-height: 1.2;
+    }
+    
+    .progress {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+    }
+    
+    .card.border-2 {
+        transition: all 0.3s ease;
+    }
+    
+    .card.border-2:hover {
+        transform: translateY(-3px);
+    }
+</style>
+
+<!-- Scripts pour les interactions -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const quantiteInput = document.getElementById('quantite');
+        const actionAjout = document.getElementById('actionAjout');
+        const actionRetrait = document.getElementById('actionRetrait');
+        const previewOperation = document.getElementById('previewOperation');
+        const previewNouveauStock = document.getElementById('previewNouveauStock');
+        const previewValeur = document.getElementById('previewValeur');
+        
+        const stockActuel = {{ medicament.stock }};
+        const prixUnitaire = {{ medicament.prix_unitaire }};
+        
+        function updatePreview() {
+            const quantite = parseInt(quantiteInput.value) || 0;
+            const isAjout = actionAjout.checked;
+            const nouveauStock = isAjout ? stockActuel + quantite : stockActuel - quantite;
+            const valeurOperation = quantite * prixUnitaire;
+            
+            // Mettre à jour l'affichage
+            previewOperation.textContent = (isAjout ? '+' : '−') + quantite;
+            previewOperation.className = `h4 fw-bold ${isAjout ? 'text-success' : 'text-danger'}`;
+            
+            // Mettre à jour le nouveau stock
+            previewNouveauStock.textContent = nouveauStock;
+            previewNouveauStock.className = `h2 fw-bold ${
+                nouveauStock < 5 ? 'text-danger' : 
+                nouveauStock < 10 ? 'text-warning' : 
+                'text-primary'
+            }`;
+            
+            // Mettre à jour la valeur
+            previewValeur.textContent = valeurOperation.toFixed(2);
+        }
+        
+        // Écouter les changements
+        quantiteInput.addEventListener('input', updatePreview);
+        actionAjout.addEventListener('change', updatePreview);
+        actionRetrait.addEventListener('change', updatePreview);
+        
+        // Validation spécifique pour les retraits
+        const stockForm = document.getElementById('stockForm');
+        stockForm.addEventListener('submit', function(event) {
+            const quantite = parseInt(quantiteInput.value) || 0;
+            const isRetrait = actionRetrait.checked;
+            
+            if (isRetrait && quantite > stockActuel) {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                quantiteInput.classList.add('is-invalid');
+                quantiteInput.nextElementSibling.innerHTML = 
+                    `<i class="fas fa-exclamation-triangle me-1 text-danger"></i> 
+                     Quantité insuffisante (stock actuel: ${stockActuel})`;
+                
+                // Scroll vers le champ
+                quantiteInput.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+                quantiteInput.focus();
+                
+                return false;
+            }
+            
+            if (!stockForm.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            stockForm.classList.add('was-validated');
+        }, false);
+        
+        // Mettre à jour le motif par défaut selon l'opération
+        function updateMotifDefault() {
+            const motifSelect = document.getElementById('motif');
+            const isAjout = actionAjout.checked;
+            
+            if (motifSelect.value === '') {
+                if (isAjout) {
+                    motifSelect.value = 'commande';
+                } else {
+                    motifSelect.value = 'prescription';
+                }
+            }
+        }
+        
+        actionAjout.addEventListener('change', updateMotifDefault);
+        actionRetrait.addEventListener('change', updateMotifDefault);
+        
+        // Initialiser la prévisualisation
+        updatePreview();
+        updateMotifDefault();
+        
+        // Animation d'entrée
+        const cards = document.querySelectorAll('.card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100 * index);
+        });
+    });
+</script>
+
+{% endblock %}

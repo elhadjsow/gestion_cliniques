@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+{% block title %}Connexion - Clinique+{% endblock %}
+
+{% block content %}
+<div class="auth-container d-flex align-items-center justify-content-center min-vh-100 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="row shadow-lg rounded-4 overflow-hidden">
+                    <!-- Left Side - Brand & Features -->
+                    <div class="col-lg-6 d-none d-lg-block bg-gradient-primary p-5 text-white">
+                        <div class="d-flex flex-column h-100">
+                            <!-- Logo -->
+                            <div class="mb-5">
+                                <div class="bg-white bg-opacity-25 rounded-circle p-3 d-inline-block mb-3">
+                                    <i class="fas fa-heartbeat fa-2x"></i>
+                                </div>
+                                <h1 class="h2 fw-bold mb-2">Clinique<span class="text-warning">+</span></h1>
+                                <p class="opacity-90">Votre solution de gestion médicale</p>
+                            </div>
+                            
+                            <!-- Features -->
+                            <div class="mb-auto">
+                                <h3 class="h4 fw-semibold mb-4">Tout pour votre cabinet</h3>
+                                <ul class="list-unstyled">
+                                    <li class="mb-3 d-flex align-items-center">
+                                        <div class="bg-white bg-opacity-25 rounded-circle p-2 me-3">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-semibold mb-0">Gestion des patients</h6>
+                                            <small class="opacity-75">Dossiers médicaux complets</small>
+                                        </div>
+                                    </li>
+                                    <li class="mb-3 d-flex align-items-center">
+                                        <div class="bg-white bg-opacity-25 rounded-circle p-2 me-3">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-semibold mb-0">Agenda intelligent</h6>
+                                            <small class="opacity-75">Planification et rappels</small>
+                                        </div>
+                                    </li>
+                                    <li class="mb-3 d-flex align-items-center">
+                                        <div class="bg-white bg-opacity-25 rounded-circle p-2 me-3">
+                                            <i class="fas fa-file-medical"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-semibold mb-0">Consultations & Factures</h6>
+                                            <small class="opacity-75">Suivi et facturation intégrée</small>
+                                        </div>
+                                    </li>
+                                    <li class="d-flex align-items-center">
+                                        <div class="bg-white bg-opacity-25 rounded-circle p-2 me-3">
+                                            <i class="fas fa-pills"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-semibold mb-0">Gestion pharmacie</h6>
+                                            <small class="opacity-75">Stock et prescriptions</small>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Footer -->
+                            <div class="mt-5 pt-4 border-top border-white border-opacity-25">
+                                <small class="opacity-75">
+                                    <i class="fas fa-shield-alt me-1"></i>
+                                    Sécurité maximale • Données cryptées • Conforme RGPD
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right Side - Login Form -->
+                    <div class="col-lg-6 bg-white p-5">
+                        <div class="d-flex flex-column h-100 justify-content-center">
+                            <!-- Mobile Logo -->
+                            <div class="text-center mb-4 d-lg-none">
+                                <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-block mb-3">
+                                    <i class="fas fa-heartbeat fa-2x text-primary"></i>
+                                </div>
+                                <h1 class="h2 fw-bold text-primary mb-2">Clinique<span class="text-success">+</span></h1>
+                                <p class="text-muted">Connexion à votre espace</p>
+                            </div>
+                            
+                            <!-- Welcome Message -->
+                            <div class="mb-5">
+                                <h2 class="h3 fw-bold text-primary mb-2">Bienvenue</h2>
+                                <p class="text-muted">Connectez-vous à votre compte pour accéder à votre cabinet</p>
+                            </div>
+                            
+                            <!-- Login Form -->
+                            <form method="post" class="needs-validation" novalidate id="loginForm">
+                                {% csrf_token %}
+                                
+                                <!-- Messages d'erreur -->
+                                {% if messages %}
+                                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-exclamation-circle me-3"></i>
+                                        <div class="flex-grow-1">
+                                            {% for message in messages %}
+                                            <p class="mb-0">{{ message }}</p>
+                                            {% endfor %}
+                                        </div>
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Username/Email Field -->
+                                <div class="mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="username" 
+                                               name="username" 
+                                               placeholder="nom.utilisateur" 
+                                               required
+                                               autofocus>
+                                        <label for="username" class="text-muted">
+                                            <i class="fas fa-user me-2"></i>Nom d'utilisateur ou Email
+                                        </label>
+                                    </div>
+                                    <div class="form-text mt-2">
+                                        <i class="fas fa-info-circle me-1"></i> Utilisez votre identifiant ou email
+                                    </div>
+                                </div>
+                                
+                                <!-- Password Field -->
+                                <div class="mb-4">
+                                    <div class="form-floating position-relative">
+                                        <input type="password" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="password" 
+                                               name="password" 
+                                               placeholder="••••••••" 
+                                               required>
+                                        <label for="password" class="text-muted">
+                                            <i class="fas fa-lock me-2"></i>Mot de passe
+                                        </label>
+                                        <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-3" 
+                                                onclick="togglePassword()">
+                                            <i class="fas fa-eye" id="passwordToggle"></i>
+                                        </button>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                        <div class="form-text">
+                                            <i class="fas fa-key me-1"></i> Au moins 8 caractères
+                                        </div>
+                                        <a href="#" class="text-decoration-none small text-primary">
+                                            Mot de passe oublié ?
+                                        </a>
+                                    </div>
+                                </div>
+                                
+                                <!-- Remember Me & Security -->
+                                <div class="mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                                        <label class="form-check-label text-muted" for="remember">
+                                            <i class="fas fa-check-circle me-2"></i>Rester connecté
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <!-- Submit Button -->
+                                <div class="mb-4">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill py-3 shadow-sm" id="loginButton">
+                                        <span id="buttonText">
+                                            <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+                                        </span>
+                                        <span id="buttonLoading" class="d-none">
+                                            <output aria-live="polite"><span class="spinner-border spinner-border-sm me-2"></span></output>
+                                            Connexion en cours...
+                                        </span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Divider -->
+                                <div class="position-relative text-center my-4">
+                                    <hr class="border-1">
+                                    <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted small">
+                                        ou connectez-vous avec
+                                    </span>
+                                </div>
+                                
+                                <!-- Social Login -->
+                                <div class="mb-5">
+                                    <div class="row g-2">
+                                        <div class="col">
+                                            <button type="button" class="btn btn-outline-dark w-100 rounded-pill py-2">
+                                                <i class="fab fa-google me-2"></i>Google
+                                            </button>
+                                        </div>
+                                        <div class="col">
+                                            <button type="button" class="btn btn-outline-primary w-100 rounded-pill py-2">
+                                                <i class="fab fa-microsoft me-2"></i>Microsoft
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Signup Link -->
+                                <div class="text-center">
+                                    <p class="text-muted mb-0">
+                                        Nouveau sur Clinique+ ?
+                                        <a href="#" class="text-decoration-none fw-semibold text-primary">
+                                            Demander un compte
+                                        </a>
+                                    </p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-envelope me-1"></i>
+                                        Contactez l'administrateur pour créer un compte
+                                    </small>
+                                </div>
+                            </form>
+                            
+                            <!-- Security Info -->
+                            <div class="mt-5 pt-4 border-top">
+                                <div class="alert alert-light border-0 small">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                                            <i class="fas fa-shield-alt text-success"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-semibold mb-1">Connexion sécurisée</h6>
+                                            <p class="mb-0">Votre session est protégée par chiffrement SSL. Aucune donnée n'est partagée avec des tiers.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility
+    globalThis.togglePassword = function() {
+        const passwordInput = document.getElementById('password');
+        const passwordToggle = document.getElementById('passwordToggle');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            passwordToggle.classList.remove('fa-eye');
+            passwordToggle.classList.add('fa-eye-slash');
+            passwordToggle.title = 'Masquer le mot de passe';
+        } else {
+            passwordInput.type = 'password';
+            passwordToggle.classList.remove('fa-eye-slash');
+            passwordToggle.classList.add('fa-eye');
+            passwordToggle.title = 'Afficher le mot de passe';
+        }
+    };
+    
+    // Form validation
+    const loginForm = document.getElementById('loginForm');
+    const loginButton = document.getElementById('loginButton');
+    const buttonText = document.getElementById('buttonText');
+    const buttonLoading = document.getElementById('buttonLoading');
+    
+    loginForm.addEventListener('submit', function(event) {
+        if (loginForm.checkValidity()) {
+            // Show loading state
+            buttonText.classList.add('d-none');
+            buttonLoading.classList.remove('d-none');
+            loginButton.disabled = true;
+        } else {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        loginForm.classList.add('was-validated');
+    }, false);
+    
+    // Auto-focus on username field
+    document.getElementById('username').focus();
+    
+    // Prevent form resubmission
+    if (globalThis.history && globalThis.history.replaceState) {
+        globalThis.history.replaceState(null, null, globalThis.location.href);
+    }
+    
+    // Add input validation styling
+    const inputs = document.querySelectorAll('input[required]');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            if (this.value.trim() === '') {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        });
+        
+        input.addEventListener('input', function() {
+            if (this.value.trim() !== '') {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        });
+    });
+    
+    // Animation
+    const formContainer = document.querySelector('.auth-container');
+    formContainer.style.opacity = '0';
+    formContainer.style.transform = 'translateY(20px)';
+    
+    setTimeout(() => {
+        formContainer.style.transition = 'all 0.5s ease';
+        formContainer.style.opacity = '1';
+        formContainer.style.transform = 'translateY(0)';
+    }, 100);
+    
+    // Auto-hide messages after 5 seconds
+    setTimeout(function() {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+    
+    // Enter key to submit
+    document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !loginButton.disabled) {
+            loginForm.requestSubmit();
+        }
+    });
+});
+</script>
+
+<style>
+.auth-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+}
+
+.focus-shadow:focus {
+    border-color: #4dabf7 !important;
+    box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15) !important;
+    outline: 0;
+}
+
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+
+.bg-opacity-25 {
+    background-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.border-opacity-25 {
+    border-color: rgba(var(--bs-primary-rgb), 0.25) !important;
+}
+
+.form-floating > .form-control {
+    height: calc(3.5rem + 2px);
+    min-height: calc(3.5rem + 2px);
+}
+
+.form-floating > .form-control:focus,
+.form-floating > .form-control:not(:placeholder-shown) {
+    padding-top: 1.625rem;
+    padding-bottom: 0.625rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+    color: white !important;
+}
+
+/* Animation for form elements */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-floating, .btn, .alert {
+    animation: fadeInUp 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.form-floating { animation-delay: 0.1s; }
+.btn { animation-delay: 0.3s; }
+.alert { animation-delay: 0.2s; }
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+    .auth-container {
+        padding: 20px;
+    }
+    
+    .rounded-4 {
+        border-radius: 0.5rem !important;
+    }
+}
+
+/* Custom validation styling */
+.is-valid {
+    border-color: #198754 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.is-invalid {
+    border-color: #dc3545 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+</style>
+{% endblock %}

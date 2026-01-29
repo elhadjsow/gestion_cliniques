@@ -1,0 +1,13 @@
+body {
+    background: #f8f9fa;
+}
+.navbar-brand {
+    letter-spacing: 2px;
+}
+.card {
+    border-radius: 1rem;
+}
+.btn-primary {
+    background: linear-gradient(90deg, #0d6efd 60%, #6610f2 100%);
+    border: none;
+}

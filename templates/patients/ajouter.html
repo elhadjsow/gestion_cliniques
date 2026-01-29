@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% block title %}Ajouter un patient{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête avec navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'patients:liste_patients' %}" class="text-decoration-none">Patients</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Nouveau patient</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-primary mb-2">Ajouter un patient</h1>
+            <p class="text-muted mb-0">Enregistrez un nouveau patient dans le système médical</p>
+        </div>
+        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+            <i class="fas fa-user-plus fa-2x text-primary"></i>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulaire principal -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-4 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-id-card text-primary"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-semibold mb-1">Informations personnelles</h2>
+                            <p class="text-muted mb-0">Remplissez les informations du patient</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <!-- Messages d'alerte -->
+                    {% if messages %}
+                    <div class="mb-5">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 rounded-3 shadow-sm d-flex align-items-center" role="alert">
+                            <i class="fas 
+                                {% if message.tags == 'success' %}fa-check-circle
+                                {% elif message.tags == 'danger' %}fa-exclamation-circle
+                                {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                                {% else %}fa-info-circle
+                                {% endif %} 
+                                me-3 fa-lg"></i>
+                            <div class="flex-grow-1">{{ message }}</div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Section : Identité -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-user me-2"></i>
+                                Identité
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="last_name" 
+                                               name="last_name" 
+                                               placeholder="Dupont" 
+                                               required>
+                                        <label for="last_name" class="text-muted">
+                                            <i class="fas fa-signature me-2"></i>Nom
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Nom de famille
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="first_name" 
+                                               name="first_name" 
+                                               placeholder="Jean" 
+                                               required>
+                                        <label for="first_name" class="text-muted">
+                                            <i class="fas fa-signature me-2"></i>Prénom
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Prénom(s)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section : Coordonnées -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-address-book me-2"></i>
+                                Coordonnées
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="email" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="email" 
+                                               name="email" 
+                                               placeholder="jean.dupont@email.com" 
+                                               required>
+                                        <label for="email" class="text-muted">
+                                            <i class="fas fa-envelope me-2"></i>Adresse email
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Utilisé pour les communications
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="tel" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="telephone" 
+                                               name="telephone" 
+                                               placeholder="+221 77 123 45 67">
+                                        <label for="telephone" class="text-muted">
+                                            <i class="fas fa-phone me-2"></i>Téléphone
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Format : +221 77 123 45 67
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="adresse" 
+                                               name="adresse" 
+                                               placeholder="123 Avenue de la Santé, Dakar">
+                                        <label for="adresse" class="text-muted">
+                                            <i class="fas fa-map-marker-alt me-2"></i>Adresse complète
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Rue, ville, code postal
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section : Informations complémentaires -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Informations complémentaires
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="date" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="date_naissance" 
+                                               name="date_naissance">
+                                        <label for="date_naissance" class="text-muted">
+                                            <i class="fas fa-birthday-cake me-2"></i>Date de naissance
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> JJ/MM/AAAA
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                id="genre" 
+                                                name="genre">
+                                            <option value="" selected>Non spécifié</option>
+                                            <option value="M">Masculin</option>
+                                            <option value="F">Féminin</option>
+                                            <option value="A">Autre</option>
+                                        </select>
+                                        <label for="genre" class="text-muted">
+                                            <i class="fas fa-venus-mars me-2"></i>Genre
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <div class="form-floating">
+                                        <textarea class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                  id="notes_medicales" 
+                                                  name="notes_medicales" 
+                                                  placeholder="Antécédents médicaux, allergies..."
+                                                  style="height: 120px"></textarea>
+                                        <label for="notes_medicales" class="text-muted">
+                                            <i class="fas fa-file-medical me-2"></i>Notes médicales
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Antécédents, allergies, traitements en cours
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section : Options -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-cogs me-2"></i>
+                                Options
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="envoyer_creds" name="envoyer_creds" checked>
+                                        <label class="form-check-label fw-medium" for="envoyer_creds">
+                                            <i class="fas fa-paper-plane me-2"></i>Envoyer les identifiants
+                                        </label>
+                                        <div class="form-text">Envoie les identifiants de connexion par email</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="creer_rendezvous" name="creer_rendezvous">
+                                        <label class="form-check-label fw-medium" for="creer_rendezvous">
+                                            <i class="fas fa-calendar-plus me-2"></i>Créer un rendez-vous
+                                        </label>
+                                        <div class="form-text">Planifie un premier rendez-vous automatique</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex justify-content-between pt-4 border-top">
+                            <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-danger rounded-pill px-4 py-2 me-3">
+                                    <i class="fas fa-redo me-2"></i>Réinitialiser
+                                </button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm">
+                                    <i class="fas fa-save me-2"></i>Enregistrer le patient
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panneau latéral d'aide -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white py-4">
+                    <h3 class="h5 fw-semibold mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Guide d'ajout
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-check-circle me-2"></i>Champs obligatoires
+                        </h6>
+                        <ul class="list-unstyled text-muted">
+                            <li class="mb-2">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                <strong>Nom et Prénom</strong> - Identification
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                <strong>Email</strong> - Communications
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-shield-alt me-2"></i>Protection des données
+                        </h6>
+                        <div class="alert alert-warning border-0 small">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Toutes les données médicales sont protégées conformément au RGPD. 
+                            Les informations sont cryptées et sécurisées.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-bolt me-2"></i>Conseils rapides
+                        </h6>
+                        <ul class="list-unstyled text-muted small">
+                            <li class="mb-2">
+                                <i class="fas fa-check me-2 text-success"></i>
+                                Vérifiez l'exactitude de l'email
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check me-2 text-success"></i>
+                                Renseignez les antécédents si disponibles
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check me-2 text-success"></i>
+                                Précisez les allergies importantes
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card bg-light border-0 rounded-3 p-3">
+                        <h6 class="fw-semibold text-primary mb-2">
+                            <i class="fas fa-history me-2"></i>Derniers patients ajoutés
+                        </h6>
+                        <div class="list-group list-group-flush">
+                            {% for patient in derniers_patients|slice:":3" %}
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-medium">{{ patient.utilisateur.get_full_name }}</span>
+                                    <small class="text-muted">{{ patient.date_creation|date:"d/m" }}</small>
+                                </div>
+                                <small class="text-muted">{{ patient.utilisateur.email }}</small>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted small">Aucun patient récent</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .focus-shadow:focus {
+        border-color: #4dabf7 !important;
+        box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15) !important;
+        outline: 0;
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .bg-opacity-10 {
+        opacity: 0.1;
+    }
+    
+    .sticky-top {
+        position: -webkit-sticky;
+        position: sticky;
+    }
+    
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+    }
+    
+    .breadcrumb-item.active {
+        color: #6c757d;
+    }
+    
+    .form-switch .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    
+    .form-floating > .form-control {
+        height: calc(3.5rem + 2px);
+        min-height: calc(3.5rem + 2px);
+    }
+    
+    .form-floating > .form-control:focus,
+    .form-floating > .form-control:not(:placeholder-shown) {
+        padding-top: 1.625rem;
+        padding-bottom: 0.625rem;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+    }
+    
+    .list-group-item {
+        background: transparent;
+    }
+    
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+</style>
+
+<!-- Scripts pour les interactions -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Format du téléphone
+        const phoneInput = document.getElementById('telephone');
+        phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replaceAll(/\D/g, '');
+            
+            if (value.length > 0) {
+                if (value.startsWith('221')) {
+                    value = '+221 ' + value.substring(3);
+                } else if (value.length > 2) {
+                    value = value.substring(0, 2) + ' ' + value.substring(2);
+                }
+                if (value.length > 5) {
+                    value = value.substring(0, 6) + ' ' + value.substring(6);
+                }
+                if (value.length > 9) {
+                    value = value.substring(0, 10) + ' ' + value.substring(10);
+                }
+            }
+            
+            e.target.value = value;
+        });
+        
+        // Validation du formulaire
+        const form = document.querySelector('.needs-validation');
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                // Scroll vers le premier champ invalide
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'center' 
+                    });
+                    firstInvalid.focus();
+                }
+            }
+            form.classList.add('was-validated');
+        }, false);
+        
+        // Calcul de l'âge automatique
+        const dateNaissanceInput = document.getElementById('date_naissance');
+        dateNaissanceInput.addEventListener('change', function() {
+            if (this.value) {
+                const birthDate = new Date(this.value);
+                const today = new Date();
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const monthDiff = today.getMonth() - birthDate.getMonth();
+                
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                
+                // Afficher l'âge dans un tooltip
+                this.dataset.bsToggle = 'tooltip';
+                this.setAttribute('title', `Âge : ${age} ans`);
+                // Tooltip will be auto-initialized by Bootstrap
+            }
+        });
+    });
+</script>
+
+{% endblock %}

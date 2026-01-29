@@ -1,0 +1,687 @@
+{% extends "base.html" %}
+{% load pharma_filters %}
+{% block title %}Liste des médicaments{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête avec statistiques -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-5">
+        <div class="mb-4 mb-md-0">
+            <h1 class="h2 fw-bold text-primary mb-2">Gestion de la pharmacie</h1>
+            <p class="text-muted mb-0">
+                <i class="fas fa-pills me-2"></i>
+                Inventaire et gestion des médicaments du cabinet médical
+            </p>
+        </div>
+        <a href="/pharmacie/ajouter/" class="btn btn-primary btn-lg rounded-pill px-4 py-2 shadow-sm">
+            <i class="fas fa-plus-circle me-2"></i>Ajouter un médicament
+        </a>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Total médicaments</h3>
+                            <p class="h3 fw-bold mb-0">{{ medicaments.count }}</p>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-capsules fa-lg text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-warehouse me-1"></i>
+                            En inventaire
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Valeur totale</h3>
+                            <p class="h3 fw-bold mb-0 text-success">
+                                {{ total_value|default:0|floatformat:2 }} €
+                            </p>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-euro-sign fa-lg text-success"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-calculator me-1"></i>
+                            Valeur du stock
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Faibles stocks</h3>
+                            <p class="h3 fw-bold mb-0 text-warning">
+                                {% with low_stock=0 %}
+                                    {% for medicament in medicaments %}
+                                        {% if medicament.stock <= medicament.seuil_alerte|default:10 %}
+                                            {{ low_stock|add:1 }}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endwith %}
+                            </p>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-exclamation-triangle fa-lg text-warning"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-bell me-1"></i>
+                            Nécessite réapprovisionnement
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Proches péremptions</h3>
+                            <p class="h3 fw-bold mb-0 text-danger">
+                                {% with expired_soon=0 %}
+                                    {% now "Y-m-d" as today %}
+                                    {% for medicament in medicaments %}
+                                        {% if medicament.date_peremption %}
+                                            {% if medicament.date_peremption|date:"Y-m-d" <= today|add_days:30 %}
+                                                {{ expired_soon|add:1 }}
+                                            {% endif %}
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endwith %}
+                            </p>
+                        </div>
+                        <div class="bg-danger bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-calendar-times fa-lg text-danger"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-clock me-1"></i>
+                            Dans 30 jours ou moins
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carte principale du tableau -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-white py-4 border-bottom">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+                <div>
+                    <h2 class="h5 fw-semibold mb-1">Inventaire des médicaments</h2>
+                    <p class="text-muted mb-0">Liste complète des médicaments disponibles</p>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <div class="input-group input-group-sm rounded-pill">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0 rounded-end-pill" 
+                               placeholder="Rechercher un médicament..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="medicamentsTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-capsules me-2"></i>
+                                    Médicament
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-flask me-2"></i>
+                                    DCI & Détails
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-boxes me-2"></i>
+                                    Stock
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-euro-sign me-2"></i>
+                                    Prix & Valeur
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted text-end">
+                                <i class="fas fa-cogs me-2"></i>
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medicament in medicaments %}
+                        <tr class="border-top">
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="position-relative me-3">
+                                        <div class="{% if medicament.stock <= medicament.seuil_alerte|default:10 %}bg-warning{% else %}bg-primary{% endif %} bg-opacity-10 rounded-circle p-2" 
+                                             style="width: 48px; height: 48px;">
+                                            <i class="fas fa-pills {% if medicament.stock <= medicament.seuil_alerte|default:10 %}text-warning{% else %}text-primary{% endif %}"></i>
+                                        </div>
+                                        {% if medicament.date_peremption %}
+                                            {% now "Y-m-d" as today %}
+                                            {% if medicament.date_peremption|date:"Y-m-d" <= today|add_days:30 %}
+                                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                                                    <i class="fas fa-exclamation"></i>
+                                                </span>
+                                            {% endif %}
+                                        {% endif %}
+                                        {% if medicament.prescription == 'stupefiant' %}
+                                            <span class="position-absolute bottom-0 start-100 translate-middle badge rounded-pill bg-dark">
+                                                <i class="fas fa-skull-crossbones"></i>
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">
+                                            {{ medicament.nom }}
+                                            {% if medicament.prescription == 'restreinte' %}
+                                                <span class="badge bg-warning text-dark ms-2">Rx</span>
+                                            {% elif medicament.prescription == 'stupefiant' %}
+                                                <span class="badge bg-dark ms-2">Stp</span>
+                                            {% endif %}
+                                        </h6>
+                                        <small class="text-muted">
+                                            {% if medicament.code_cip %}
+                                                CIP: {{ medicament.code_cip }}
+                                            {% endif %}
+                                            {% if medicament.lot %}
+                                                • Lot: {{ medicament.lot }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex flex-column">
+                                    {% if medicament.dci %}
+                                    <span class="fw-medium text-primary">
+                                        <i class="fas fa-flask me-1"></i>
+                                        {{ medicament.dci }}
+                                    </span>
+                                    {% endif %}
+                                    <small class="text-muted mt-1 text-truncate" style="max-width: 250px;">
+                                        {{ medicament.description|default:"Aucune description"|truncatechars:60 }}
+                                    </small>
+                                    <div class="mt-2">
+                                        <small class="badge bg-info rounded-pill me-1">
+                                            {{ medicament.get_forme_display|default:"Non spécifié" }}
+                                        </small>
+                                        {% if medicament.dosage %}
+                                        <small class="badge bg-secondary rounded-pill me-1">
+                                            {{ medicament.dosage }}
+                                        </small>
+                                        {% endif %}
+                                        {% if medicament.classe_therapeutique %}
+                                        <small class="badge bg-light text-dark border rounded-pill">
+                                            {{ medicament.get_classe_therapeutique_display }}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="{% if medicament.stock <= medicament.seuil_alerte|default:10 %}bg-warning{% else %}bg-success{% endif %} bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-layer-group {% if medicament.stock <= medicament.seuil_alerte|default:10 %}text-warning{% else %}text-success{% endif %}"></i>
+                                    </div>
+                                    <div>
+                                        <div class="d-flex align-items-center mb-1">
+                                            <span class="fw-bold h5 me-2">{{ medicament.stock }}</span>
+                                            {% if medicament.seuil_alerte %}
+                                                <small class="text-muted">/ {{ medicament.seuil_alerte }} min</small>
+                                            {% endif %}
+                                        </div>
+                                        <div class="progress" style="height: 6px; width: 100px;">
+                                            {% with max_stock=medicament.stock|add:medicament.seuil_alerte|default:medicament.stock|add:10 %}
+                                            <progress class="w-100" 
+                                                 value="{{ medicament.stock }}"
+                                                 max="{{ max_stock }}"
+                                                 style="height: 6px;">
+                                            </progress>
+                                            {% endwith %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex flex-column">
+                                    <div class="mb-2">
+                                        <span class="fw-bold text-primary">{{ medicament.prix_unitaire }} €</span>
+                                        <small class="text-muted d-block">unitaire</small>
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="fw-semibold text-success">
+                                            {% with total=medicament.stock|multiply:medicament.prix_unitaire %}
+                                                {{ total|floatformat:2 }} €
+                                            {% endwith %}
+                                        </span>
+                                        <small class="text-muted d-block">valeur stock</small>
+                                    </div>
+                                    {% if medicament.prix_achat %}
+                                    <div class="mt-1">
+                                        <small class="text-muted">
+                                            Marge: 
+                                            {% with marge=medicament.prix_unitaire|subtract:medicament.prix_achat pourcentage=marge|divide:medicament.prix_achat|multiply:100 %}
+                                                {{ marge|floatformat:2 }} € ({{ pourcentage|floatformat:1 }}%)
+                                            {% endwith %}
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-end">
+                                <fieldset class="btn-group btn-group-sm">
+                                    <legend class="visually-hidden">Actions pour le médicament</legend>
+                                    <a href="{% url 'pharmacie:detail_medicament' medicament.id %}" 
+                                       class="btn btn-outline-primary rounded-start-pill px-3"
+                                       title="Voir les détails">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'pharmacie:modifier_medicament' medicament.id %}" 
+                                       class="btn btn-outline-info px-3"
+                                       title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'pharmacie:ajuster_stock' medicament.id %}" 
+                                       class="btn btn-outline-warning px-3"
+                                       title="Ajuster stock">
+                                        <i class="fas fa-boxes"></i>
+                                    </a>
+                                    <button type="button" 
+                                            class="btn btn-outline-secondary rounded-end-pill px-3 dropdown-toggle dropdown-toggle-split"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                            title="Plus d'options">
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'pharmacie:historique_medicament' medicament.id %}">
+                                                <i class="fas fa-history me-2"></i>Historique
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <button type="button" class="dropdown-item"
+                                               onclick="alert('Commander {{ medicament.nom }}')">
+                                                <i class="fas fa-shopping-cart me-2"></i>Commander
+                                            </a>
+                                        </li>
+                                        {% if medicament.date_peremption %}
+                                        <li>
+                                            <a class="dropdown-item" href="#">
+                                                <i class="fas fa-calendar-check me-2"></i>Vérifier péremption
+                                            </a>
+                                        </li>
+                                        {% endif %}
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item text-danger" href="{% url 'pharmacie:supprimer_medicament' medicament.id %}" 
+                                               onclick="return confirm('Supprimer {{ medicament.nom }} ?')">
+                                                <i class="fas fa-trash me-2"></i>Supprimer
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </fieldset>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="py-5 text-center">
+                                <div class="py-5">
+                                    <i class="fas fa-pills fa-3x text-muted opacity-25 mb-3"></i>
+                                    <h5 class="fw-semibold text-muted">Aucun médicament</h5>
+                                    <p class="text-muted">Aucun médicament n'est enregistré dans l'inventaire.</p>
+                                    <a href="/pharmacie/ajouter/" class="btn btn-primary rounded-pill mt-2">
+                                        <i class="fas fa-plus-circle me-2"></i>Ajouter un médicament
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pied de tableau -->
+        {% if medicaments.count > 0 %}
+        <div class="card-footer bg-white py-3 border-top">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                <div class="mb-2 mb-md-0">
+                    <p class="text-muted mb-0">
+                        Affichage de <span class="fw-semibold">{{ medicaments.count }}</span> médicament{{ medicaments.count|pluralize }}
+                    </p>
+                </div>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item disabled">
+                            <a class="page-link border-0" href="#">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item active">
+                            <a class="page-link border-0 bg-primary" href="#">1</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">2</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">3</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Filtres rapides -->
+    <div class="mt-4">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="?statut=tous" class="btn btn-outline-primary rounded-pill px-3">
+                <i class="fas fa-list me-2"></i>Tous
+            </a>
+            <a href="?statut=faible_stock" class="btn btn-outline-warning rounded-pill px-3">
+                <i class="fas fa-exclamation-triangle me-2"></i>Faibles stocks
+            </a>
+            <a href="?statut=peremption" class="btn btn-outline-danger rounded-pill px-3">
+                <i class="fas fa-calendar-times me-2"></i>Péremption proche
+            </a>
+            <a href="?statut=prescription" class="btn btn-outline-info rounded-pill px-3">
+                <i class="fas fa-prescription me-2"></i>Sous prescription
+            </a>
+            <a href="?statut=antalgiques" class="btn btn-outline-success rounded-pill px-3">
+                <i class="fas fa-head-side-virus me-2"></i>Antalgiques
+            </a>
+            <button class="btn btn-outline-dark rounded-pill px-3 ms-auto" onclick="window.print()">
+                <i class="fas fa-print me-2"></i>Imprimer l'inventaire
+            </button>
+            <button class="btn btn-outline-success rounded-pill px-3" onclick="exportToCSV()">
+                <i class="fas fa-file-export me-2"></i>Exporter CSV
+            </button>
+            <button class="btn btn-outline-warning rounded-pill px-3" onclick="genererCommande()">
+                <i class="fas fa-clipboard-list me-2"></i>Liste commande
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .card {
+        transition: transform 0.2s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    
+    .table tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.03);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3);
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .rounded-pill {
+        border-radius: 50rem !important;
+    }
+    
+    .border-end-0 {
+        border-right: 0 !important;
+    }
+    
+    .border-start-0 {
+        border-left: 0 !important;
+    }
+    
+    .rounded-end-pill {
+        border-top-right-radius: 50rem !important;
+        border-bottom-right-radius: 50rem !important;
+    }
+    
+    .rounded-start-pill {
+        border-top-left-radius: 50rem !important;
+        border-bottom-left-radius: 50rem !important;
+    }
+    
+    .bg-opacity-10 {
+        background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    }
+    
+    .dropdown-toggle::after {
+        margin-left: 0.255em;
+        vertical-align: 0.155em;
+    }
+    
+    .badge {
+        font-size: 0.75em;
+        padding: 0.35em 0.65em;
+    }
+    
+    .progress {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+    }
+</style>
+
+<!-- Scripts pour interactions -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Recherche en temps réel
+        const searchInput = document.getElementById('searchInput');
+        const tableRows = document.querySelectorAll('#medicamentsTable tbody tr');
+        
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            tableRows.forEach(row => {
+                if (row.querySelector('td')) {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                }
+            });
+        });
+        
+        // Filtrage par catégorie
+        const urlParams = new URLSearchParams(globalThis.location.search);
+        const statut = urlParams.get('statut');
+        
+        if (statut) {
+            tableRows.forEach(row => {
+                if (row.querySelector('td')) {
+                    const stockElement = row.querySelector('.fw-bold.h5');
+                    const badges = row.querySelectorAll('.badge');
+                    let showRow = true;
+                    
+                    if (stockElement) {
+                        const stock = Number.parseInt(stockElement.textContent, 10) || 0;
+                        const seuilAlerte = 10; // Valeur par défaut
+                        
+                        switch(statut) {
+                            case 'faible_stock':
+                                showRow = stock <= seuilAlerte;
+                                break;
+                            case 'prescription': {
+                                const hasRx = Array.from(badges).some(badge => 
+                                    badge.textContent.includes('Rx') || badge.textContent.includes('Stp')
+                                );
+                                showRow = hasRx;
+                                break;
+                            }
+                            case 'antalgiques':
+                                // Logique pour antalgiques (à adapter selon vos données)
+                                showRow = row.textContent.toLowerCase().includes('paracétamol') || 
+                                         row.textContent.toLowerCase().includes('ibuprofène') ||
+                                         row.textContent.toLowerCase().includes('antalgique');
+                                break;
+                        }
+                    }
+                    
+                    row.style.display = showRow ? '' : 'none';
+                }
+            });
+        }
+        
+        // Animation d'entrée
+        const cards = document.querySelectorAll('.card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100 * index);
+        });
+    });
+    
+    // Export CSV
+    function exportToCSV() {
+        let csv = [];
+        let rows = document.querySelectorAll("#medicamentsTable tr");
+        
+        // En-têtes
+        let headers = ["Nom", "DCI", "Forme", "Dosage", "Stock", "Prix unitaire", "Valeur stock", "Date péremption", "Code CIP"];
+        csv.push(headers.join(","));
+        
+        // Données
+        for (let i = 1; i < rows.length; i++) {
+            let row = [], cols = rows[i].querySelectorAll("td");
+            
+            if (cols.length > 0) {
+                // Nom
+                let nom = cols[0].querySelector('.fw-semibold')?.textContent || '';
+                // DCI (à extraire de la deuxième colonne)
+                let dci = cols[1].querySelector('.text-primary')?.textContent || '';
+                // Forme et dosage (badges)
+                let forme = '';
+                let dosage = '';
+                let badges = cols[1].querySelectorAll('.badge');
+                badges.forEach(badge => {
+                    if (badge.classList.contains('bg-info')) forme = badge.textContent;
+                    if (badge.classList.contains('bg-secondary')) dosage = badge.textContent;
+                });
+                // Stock
+                let stock = cols[2].querySelector('.fw-bold.h5')?.textContent || '';
+                // Prix
+                let prix = cols[3].querySelector('.fw-bold.text-primary')?.textContent || '';
+                // Valeur stock (à calculer)
+                let valeur = cols[3].querySelector('.fw-semibold.text-success')?.textContent || '';
+                // Autres infos
+                let details = cols[0].querySelector('.text-muted')?.textContent || '';
+                let codeCIP = details.includes('CIP:') ? details.split('CIP:')[1].split(' ')[0] : '';
+                
+                row.push(`"${nom}"`, `"${dci}"`, `"${forme}"`, `"${dosage}"`, stock, prix.replace(' €', ''), 
+                        valeur.replace(' €', ''), "", `"${codeCIP}"`);
+                csv.push(row.join(","));
+            }
+        }
+        
+        let csvContent = "data:text/csv;charset=utf-8," + csv.join("\n");
+        let encodedUri = encodeURI(csvContent);
+        let link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "inventaire_medicaments_" + new Date().toISOString().slice(0,10) + ".csv");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    }
+    
+    // Générer liste de commande
+    function genererCommande() {
+        let commande = [];
+        let rows = document.querySelectorAll("#medicamentsTable tbody tr");
+        
+        rows.forEach(row => {
+            if (row.style.display !== 'none') {
+                const stockElement = row.querySelector('.fw-bold.h5');
+                const seuilAlerte = 10; // À adapter selon vos données
+                
+                if (stockElement) {
+                    const stock = Number.parseInt(stockElement.textContent, 10) || 0;
+                    if (stock <= seuilAlerte) {
+                        const nom = row.querySelector('.fw-semibold')?.textContent || '';
+                        const dci = row.querySelector('.text-primary')?.textContent || '';
+                        commande.push({ nom, dci, stock, quantite: 50 - stock }); // Commande pour avoir 50 unités
+                    }
+                }
+            }
+        });
+        
+        if (commande.length === 0) {
+            alert('Aucun médicament nécessitant une commande.');
+            return;
+        }
+        
+        let message = "Liste de commande :\n\n";
+        commande.forEach(item => {
+            message += `• ${item.nom} (${item.dci}) : ${item.stock} en stock → commander ${item.quantite}\n`;
+        });
+        
+        alert(message);
+        // Ici, vous pourriez aussi générer un PDF ou envoyer par email
+    }
+</script>
+
+{% endblock %}

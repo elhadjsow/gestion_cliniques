@@ -1,0 +1,681 @@
+{% extends "base.html" %}
+{% block title %}Ajouter un utilisateur - Clinique+{% endblock %}
+
+{% block page_icon %}<i class="fas fa-user-plus me-2"></i>{% endblock %}
+{% block page_title_full %}Ajouter un utilisateur{% endblock %}
+{% block page_subtitle %}Créez un nouveau compte pour accéder au système{% endblock %}
+
+{% block breadcrumb %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-white py-4 border-bottom">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                        <i class="fas fa-user-circle text-primary"></i>
+                    </div>
+                    <div>
+                        <h2 class="h5 fw-semibold mb-1">Informations de l'utilisateur</h2>
+                        <p class="text-muted mb-0">Remplissez les informations pour créer le compte</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+                <form method="post" class="needs-validation" novalidate id="userForm">
+                    {% csrf_token %}
+                    
+                    <!-- Section : Identité -->
+                    <div class="mb-5">
+                        <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                            <i class="fas fa-id-card me-2"></i>
+                            Identité
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="last_name" 
+                                           name="last_name" 
+                                           placeholder="Dupont" 
+                                           required>
+                                    <label for="last_name" class="text-muted">
+                                        <i class="fas fa-signature me-2"></i>Nom
+                                    </label>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i> Nom de famille
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="first_name" 
+                                           name="first_name" 
+                                           placeholder="Jean" 
+                                           required>
+                                    <label for="first_name" class="text-muted">
+                                        <i class="fas fa-signature me-2"></i>Prénom
+                                    </label>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i> Prénom(s)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="date" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="date_naissance" 
+                                           name="date_naissance">
+                                    <label for="date_naissance" class="text-muted">
+                                        <i class="fas fa-birthday-cake me-2"></i>Date de naissance
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                            id="genre" 
+                                            name="genre">
+                                        <option value="" selected>Sélectionner...</option>
+                                        <option value="M">Masculin</option>
+                                        <option value="F">Féminin</option>
+                                        <option value="A">Autre</option>
+                                    </select>
+                                    <label for="genre" class="text-muted">
+                                        <i class="fas fa-venus-mars me-2"></i>Genre
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section : Authentification -->
+                    <div class="mb-5">
+                        <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                            <i class="fas fa-key me-2"></i>
+                            Authentification
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="email" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="email" 
+                                           name="email" 
+                                           placeholder="jean.dupont@email.com" 
+                                           required>
+                                    <label for="email" class="text-muted">
+                                        <i class="fas fa-envelope me-2"></i>Adresse email
+                                    </label>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i> Sera utilisé pour la connexion
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="username" 
+                                           name="username" 
+                                           placeholder="jdupont" 
+                                           required>
+                                    <label for="username" class="text-muted">
+                                        <i class="fas fa-user-tag me-2"></i>Nom d'utilisateur
+                                    </label>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i> Identifiant unique pour la connexion
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating position-relative">
+                                    <input type="password" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="password" 
+                                           name="password" 
+                                           placeholder="••••••••" 
+                                           required
+                                           pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{8,}$">
+                                    <label for="password" class="text-muted">
+                                        <i class="fas fa-lock me-2"></i>Mot de passe
+                                    </label>
+                                    <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-3" 
+                                            onclick="togglePassword('password')">
+                                        <i class="fas fa-eye" id="passwordToggle"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text">
+                                    <i class="fas fa-shield-alt me-1"></i> Minimum 8 caractères avec chiffres et lettres
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating position-relative">
+                                    <input type="password" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="confirm_password" 
+                                           name="confirm_password" 
+                                           placeholder="••••••••" 
+                                           required>
+                                    <label for="confirm_password" class="text-muted">
+                                        <i class="fas fa-lock me-2"></i>Confirmer le mot de passe
+                                    </label>
+                                    <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-3" 
+                                            onclick="togglePassword('confirm_password')">
+                                        <i class="fas fa-eye" id="confirmPasswordToggle"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text">
+                                    <i class="fas fa-check-circle me-1"></i> Doit correspondre au mot de passe
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="send_credentials" name="send_credentials" checked>
+                                    <label class="form-check-label fw-medium" for="send_credentials">
+                                        <i class="fas fa-paper-plane me-2"></i>Envoyer les identifiants par email
+                                    </label>
+                                    <div class="form-text">Les identifiants seront envoyés à l'adresse email fournie</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="force_password_change" name="force_password_change">
+                                    <label class="form-check-label fw-medium" for="force_password_change">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Forcer le changement de mot de passe
+                                    </label>
+                                    <div class="form-text">L'utilisateur devra changer son mot de passe à la première connexion</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section : Rôle et Permissions -->
+                    <div class="mb-5">
+                        <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                            <i class="fas fa-user-shield me-2"></i>
+                            Rôle et Permissions
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                            id="role" 
+                                            name="role" 
+                                            required>
+                                        <option value="" selected disabled>Choisir un rôle...</option>
+                                        <option value="admin">Administrateur</option>
+                                        <option value="medecin">Médecin</option>
+                                        <option value="secretaire">Secrétaire</option>
+                                        <option value="pharmacien">Pharmacien</option>
+                                        <option value="infirmier">Infirmier(e)</option>
+                                        <option value="patient">Patient</option>
+                                    </select>
+                                    <label for="role" class="text-muted">
+                                        <i class="fas fa-user-tag me-2"></i>Rôle principal
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                            id="specialite" 
+                                            name="specialite">
+                                        <option value="" selected>Sélectionner...</option>
+                                        <option value="generaliste">Généraliste</option>
+                                        <option value="cardiologue">Cardiologue</option>
+                                        <option value="dermatologue">Dermatologue</option>
+                                        <option value="pediatre">Pédiatre</option>
+                                        <option value="gynecologue">Gynécologue</option>
+                                        <option value="chirurgien">Chirurgien</option>
+                                        <option value="autre">Autre</option>
+                                    </select>
+                                    <label for="specialite" class="text-muted">
+                                        <i class="fas fa-stethoscope me-2"></i>Spécialité (si médecin)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Permissions selon le rôle -->
+                        <div class="card bg-light border-0 rounded-3 p-4" id="permissionsPreview">
+                            <h6 class="fw-semibold text-primary mb-3">
+                                <i class="fas fa-list-check me-2"></i>
+                                Permissions accordées
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled" id="permissionsList">
+                                        <!-- Rempli dynamiquement par JavaScript -->
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="alert alert-info border-0 small">
+                                        <h6 class="fw-semibold mb-2">
+                                            <i class="fas fa-lightbulb me-2"></i>Information
+                                        </h6>
+                                        <p class="mb-0">Les permissions peuvent être ajustées ultérieurement dans les paramètres du profil.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section : Informations de contact -->
+                    <div class="mb-5">
+                        <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                            <i class="fas fa-address-book me-2"></i>
+                            Informations de contact
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="tel" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="telephone" 
+                                           name="telephone" 
+                                           placeholder="+221 77 123 45 67">
+                                    <label for="telephone" class="text-muted">
+                                        <i class="fas fa-phone me-2"></i>Téléphone
+                                    </label>
+                                    <div class="form-text">
+                                        <i class="fas fa-info-circle me-1"></i> Format : +221 77 123 45 67
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="adresse" 
+                                           name="adresse" 
+                                           placeholder="123 Rue de la Santé">
+                                    <label for="adresse" class="text-muted">
+                                        <i class="fas fa-map-marker-alt me-2"></i>Adresse
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="ville" 
+                                           name="ville" 
+                                           placeholder="Dakar">
+                                    <label for="ville" class="text-muted">
+                                        <i class="fas fa-city me-2"></i>Ville
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="form-floating">
+                                    <input type="text" 
+                                           class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                           id="code_postal" 
+                                           name="code_postal" 
+                                           placeholder="12500">
+                                    <label for="code_postal" class="text-muted">
+                                        <i class="fas fa-mailbox me-2"></i>Code postal
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-flex justify-content-between pt-4 border-top">
+                        <a href="{% url 'utilisateurs:liste_utilisateurs' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                            <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                        </a>
+                        <div>
+                            <button type="reset" class="btn btn-outline-danger rounded-pill px-4 py-2 me-3">
+                                <i class="fas fa-redo me-2"></i>Réinitialiser
+                            </button>
+                            <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm">
+                                <i class="fas fa-user-plus me-2"></i>Créer l'utilisateur
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panneau latéral d'aide -->
+    <div class="col-lg-4 mt-4 mt-lg-0">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top" style="top: 20px;">
+            <div class="card-header bg-primary text-white py-4">
+                <h3 class="h5 fw-semibold mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>Guide des rôles
+                </h3>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-4">
+                    <h6 class="fw-semibold text-primary mb-3">
+                        <i class="fas fa-user-tie me-2"></i>Administrateur
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Accès complet à toutes les fonctionnalités du système. Peut gérer tous les utilisateurs, paramètres et données.
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="fw-semibold text-primary mb-3">
+                        <i class="fas fa-user-md me-2"></i>Médecin
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Peut consulter des patients, créer des ordonnances, gérer son agenda et voir les dossiers médicaux.
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="fw-semibold text-primary mb-3">
+                        <i class="fas fa-headset me-2"></i>Secrétaire
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Gère les rendez-vous, les appels téléphoniques, l'accueil des patients et les tâches administratives.
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="fw-semibold text-primary mb-3">
+                        <i class="fas fa-pills me-2"></i>Pharmacien
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Gère l'inventaire de la pharmacie, prépare les médicaments et suit les prescriptions.
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="fw-semibold text-primary mb-3">
+                        <i class="fas fa-user-injured me-2"></i>Patient
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        Accède à son propre dossier médical, prend rendez-vous et consulte ses prescriptions.
+                    </p>
+                </div>
+                
+                <div class="alert alert-warning border-0 small">
+                    <h6 class="fw-semibold mb-2">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Important
+                    </h6>
+                    <p class="mb-0">
+                        Attribuez les rôles avec précaution selon le principe du moindre privilège.
+                        Un mauvais rôle peut compromettre la sécurité des données.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Permissions par rôle
+    const permissionsByRole = {
+        'admin': [
+            'Accès complet au système',
+            'Gestion de tous les utilisateurs',
+            'Configuration des paramètres',
+            'Export de toutes les données',
+            'Audit et logs système'
+        ],
+        'medecin': [
+            'Gestion des patients attribués',
+            'Création d\'ordonnances',
+            'Accès aux dossiers médicaux',
+            'Planification des rendez-vous',
+            'Consultation des historiques'
+        ],
+        'secretaire': [
+            'Gestion des rendez-vous',
+            'Accueil des patients',
+            'Saisie des informations patients',
+            'Gestion des appels téléphoniques',
+            'Impression de documents'
+        ],
+        'pharmacien': [
+            'Gestion du stock pharmaceutique',
+            'Préparation des médicaments',
+            'Suivi des prescriptions',
+            'Inventaire et commandes',
+            'Gestion des péremptions'
+        ],
+        'infirmier': [
+            'Suivi des soins',
+            'Administration des traitements',
+            'Saisie des constantes',
+            'Assistance aux médecins',
+            'Gestion du matériel médical'
+        ],
+        'patient': [
+            'Consultation de son dossier',
+            'Prise de rendez-vous en ligne',
+            'Accès à ses ordonnances',
+            'Visualisation des résultats',
+            'Communication sécurisée'
+        ]
+    };
+    
+    // Mettre à jour les permissions affichées
+    const roleSelect = document.getElementById('role');
+    const permissionsList = document.getElementById('permissionsList');
+    const permissionsPreview = document.getElementById('permissionsPreview');
+    
+    function updatePermissions() {
+        const role = roleSelect.value;
+        if (role && permissionsByRole[role]) {
+            permissionsList.innerHTML = permissionsByRole[role]
+                .map(permission => `<li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>${permission}</li>`)
+                .join('');
+            permissionsPreview.style.display = 'block';
+        } else {
+            permissionsPreview.style.display = 'none';
+        }
+    }
+    
+    roleSelect.addEventListener('change', updatePermissions);
+    updatePermissions();
+    
+    // Toggle password visibility
+    globalThis.togglePassword = function(fieldId) {
+        const passwordInput = document.getElementById(fieldId);
+        const toggleIcon = document.getElementById(fieldId + 'Toggle');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.remove('fa-eye');
+            toggleIcon.classList.add('fa-eye-slash');
+            toggleIcon.title = 'Masquer le mot de passe';
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+            toggleIcon.title = 'Afficher le mot de passe';
+        }
+    };
+    
+    // Validation du mot de passe
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    
+    function validatePassword() {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        // Validation de force
+        const hasMinLength = password.length >= 8;
+        const hasLetter = /[A-Za-z]/.test(password);
+        const hasNumber = /\d/.test(password);
+        
+        if (password) {
+            if (!hasMinLength || !hasLetter || !hasNumber) {
+                passwordInput.classList.add('is-invalid');
+                passwordInput.classList.remove('is-valid');
+            } else {
+                passwordInput.classList.remove('is-invalid');
+                passwordInput.classList.add('is-valid');
+            }
+        }
+        
+        // Validation de confirmation
+        if (confirmPassword) {
+            if (password === confirmPassword) {
+                confirmPasswordInput.classList.add('is-invalid');
+                confirmPasswordInput.classList.remove('is-valid');
+            } else {
+                confirmPasswordInput.classList.remove('is-invalid');
+                confirmPasswordInput.classList.add('is-valid');
+            }
+        }
+    }
+    
+    passwordInput.addEventListener('input', validatePassword);
+    confirmPasswordInput.addEventListener('input', validatePassword);
+    
+    // Auto-format du téléphone
+    const telephoneInput = document.getElementById('telephone');
+    telephoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replaceAll(/\D/g, '');
+        
+        if (value.length > 0) {
+            if (value.startsWith('221')) {
+                value = '+221 ' + value.substring(3);
+            } else if (value.length > 2) {
+                value = value.substring(0, 2) + ' ' + value.substring(2);
+            }
+            if (value.length > 5) {
+                value = value.substring(0, 6) + ' ' + value.substring(6);
+            }
+            if (value.length > 9) {
+                value = value.substring(0, 10) + ' ' + value.substring(10);
+            }
+        }
+        
+        e.target.value = value;
+    });
+    
+    // Auto-générer le nom d'utilisateur
+    const firstNameInput = document.getElementById('first_name');
+    const lastNameInput = document.getElementById('last_name');
+    const usernameInput = document.getElementById('username');
+    
+    function generateUsername() {
+        if (firstNameInput.value && lastNameInput.value && !usernameInput.value) {
+            const username = (firstNameInput.value.charAt(0) + lastNameInput.value).toLowerCase()
+                .normalize('NFD').replaceAll(/[\u0300-\u036f]/g, '') // Enlever les accents
+                .replaceAll(/[^a-z0-9]/g, ''); // Enlever les caractères spéciaux
+            usernameInput.value = username;
+        }
+    }
+    
+    firstNameInput.addEventListener('blur', generateUsername);
+    lastNameInput.addEventListener('blur', generateUsername);
+    
+    // Validation du formulaire
+    const form = document.getElementById('userForm');
+    form.addEventListener('submit', function(event) {
+        // Vérifier la correspondance des mots de passe
+        if (passwordInput.value !== confirmPasswordInput.value) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            confirmPasswordInput.classList.add('is-invalid');
+            confirmPasswordInput.focus();
+            
+            // Message d'erreur
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'invalid-feedback d-block';
+            errorDiv.textContent = 'Les mots de passe ne correspondent pas.';
+            
+            if (!confirmPasswordInput.nextElementSibling.classList.contains('invalid-feedback')) {
+                confirmPasswordInput.parentNode.insertBefore(errorDiv, confirmPasswordInput.nextElementSibling);
+            }
+            
+            return false;
+        }
+        
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        
+        form.classList.add('was-validated');
+    }, false);
+    
+    // Animation d'entrée
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 100 * index);
+    });
+});
+</script>
+
+<style>
+.focus-shadow:focus {
+    border-color: #4dabf7 !important;
+    box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15) !important;
+    outline: 0;
+}
+
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+
+.bg-opacity-10 {
+    opacity: 0.1;
+}
+
+.sticky-top {
+    position: -webkit-sticky;
+    position: sticky;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+}
+
+.list-unstyled li {
+    margin-bottom: 0.5rem;
+}
+
+#permissionsPreview {
+    transition: all 0.3s ease;
+}
+</style>
+{% endblock %}

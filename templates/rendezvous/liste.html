@@ -1,0 +1,718 @@
+{% extends "base.html" %}
+{% load rdv_filters %}
+{% block title %}Liste des rendez-vous{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête avec statistiques -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-5">
+        <div class="mb-4 mb-md-0">
+            <h1 class="h2 fw-bold text-primary mb-2">Agenda des rendez-vous</h1>
+            <p class="text-muted mb-0">
+                <i class="fas fa-calendar-alt me-2"></i>
+                Gérez et consultez tous les rendez-vous du cabinet médical
+            </p>
+        </div>
+        <a href="/rendezvous/ajouter/" class="btn btn-primary btn-lg rounded-pill px-4 py-2 shadow-sm">
+            <i class="fas fa-calendar-plus me-2"></i>Prendre un rendez-vous
+        </a>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">RDV aujourd'hui</h3>
+                            <p class="h3 fw-bold mb-0 text-primary">
+                                {% now "Y-m-d" as today %}
+                                {% with rdv_aujourdhui=rendezvous|dictsort:"date"|slice:":10"|length %}
+                                    {{ rdv_aujourdhui }}
+                                {% endwith %}
+                            </p>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-calendar-day fa-lg text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-sun me-1"></i>
+                            {% now "l d F Y" %}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">RDV cette semaine</h3>
+                            <p class="h3 fw-bold mb-0 text-success">
+                                {% with rdv_semaine=rendezvous|dictsort:"date"|slice:":50"|length %}
+                                    {{ rdv_semaine }}
+                                {% endwith %}
+                            </p>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-calendar-week fa-lg text-success"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            Semaine en cours
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">À venir</h3>
+                            <p class="h3 fw-bold mb-0 text-info">
+                                {% with rdv_futurs=rendezvous|dictsort:"date"|slice:":30"|length %}
+                                    {{ rdv_futurs }}
+                                {% endwith %}
+                            </p>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-clock fa-lg text-info"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-arrow-right me-1"></i>
+                            Prochains 30 jours
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Taux d'occupation</h3>
+                            <p class="h3 fw-bold mb-0 text-warning">
+                                {% with total_rdv=rendezvous.count medecins_count=medecins|length %}
+                                    {% if medecins_count > 0 %}
+                                        {{ total_rdv|divide:medecins_count|floatformat:1 }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                {% endwith %}%
+                            </p>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-chart-pie fa-lg text-warning"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-user-md me-1"></i>
+                            Par médecin
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vue calendrier rapide -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-4">
+        <div class="card-header bg-white py-4 border-bottom">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+                <div>
+                    <h2 class="h5 fw-semibold mb-1">Vue hebdomadaire</h2>
+                    <p class="text-muted mb-0">Semaine du {% now "d/m/Y" %}</p>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <fieldset class="btn-group btn-group-sm">
+                        <legend class="visually-hidden">Changer la vue du calendrier</legend>
+                        <button type="button" class="btn btn-outline-primary active" onclick="globalThis.changeView('day')">
+                            <i class="fas fa-calendar-day me-1"></i>Jour
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" onclick="globalThis.changeView('week')">
+                            <i class="fas fa-calendar-week me-1"></i>Semaine
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" onclick="globalThis.changeView('month')">
+                            <i class="fas fa-calendar-alt me-1"></i>Mois
+                        </button>
+                    </fieldset>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0" id="weeklyView">
+                    <thead>
+                        <tr class="bg-light">
+                            <th class="text-center py-3">Heure</th>
+                            {% for day in week_days %}
+                            <th class="text-center py-3">
+                                <div class="fw-semibold">{{ day.name }}</div>
+                                <small class="text-muted">{{ day.date }}</small>
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hour in hours %}
+                        <tr>
+                            <td class="text-center align-middle bg-light fw-semibold">
+                                {{ hour }}:00
+                            </td>
+                            {% for day in week_days %}
+                            <td class="position-relative" style="min-height: 60px;">
+                                {% for rdv in rendezvous %}
+                                    {% if rdv.date|date:"Y-m-d" == day.date and rdv.date|date:"H" == hour|stringformat:"02d" %}
+                                    <div class="position-absolute top-0 start-0 end-0 m-1">
+                                        <div class="card border-0 shadow-sm h-100" 
+                                             style="background-color: {% if rdv.statut == 'confirmé' %}#d1e7dd{% elif rdv.statut == 'annulé' %}#f8d7da{% else %}#fff3cd{% endif %};">
+                                            <div class="card-body p-2">
+                                                <div class="d-flex justify-content-between">
+                                                    <small class="fw-semibold">{{ rdv.patient.utilisateur.first_name|slice:":1" }}.{{ rdv.patient.utilisateur.last_name }}</small>
+                                                    <small class="text-muted">{{ rdv.date|date:"H:i" }}</small>
+                                                </div>
+                                                <small class="text-muted d-block">{{ rdv.medecin.first_name|slice:":1" }}. {{ rdv.medecin.last_name }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carte principale du tableau -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-white py-4 border-bottom">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+                <div>
+                    <h2 class="h5 fw-semibold mb-1">Tous les rendez-vous</h2>
+                    <p class="text-muted mb-0">Liste complète des rendez-vous programmés</p>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <div class="input-group input-group-sm rounded-pill">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0 rounded-end-pill" 
+                               placeholder="Rechercher un rendez-vous..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="rendezvousTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-injured me-2"></i>
+                                    Patient
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-md me-2"></i>
+                                    Médecin
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Date & Heure
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-stethoscope me-2"></i>
+                                    Motif
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-tag me-2"></i>
+                                    Statut
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted text-end">
+                                <i class="fas fa-cogs me-2"></i>
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rdv in rendezvous %}
+                        <tr class="border-top" data-date="{{ rdv.date|date:'Y-m-d H:i' }}">
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-user text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">
+                                            {{ rdv.patient.utilisateur.last_name }} {{ rdv.patient.utilisateur.first_name }}
+                                        </h6>
+                                        <small class="text-muted">
+                                            {{ rdv.patient.utilisateur.email|truncatechars:20 }}
+                                            {% if rdv.patient.utilisateur.telephone %}
+                                            • {{ rdv.patient.utilisateur.telephone }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-user-md text-info"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">Dr. {{ rdv.medecin.last_name }}</h6>
+                                        <small class="text-muted">{{ rdv.medecin.first_name }}</small>
+                                        {% if rdv.medecin.specialite %}
+                                        <small class="text-muted d-block">{{ rdv.medecin.specialite }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex flex-column">
+                                    <span class="fw-semibold">{{ rdv.date|date:"d/m/Y" }}</span>
+                                    <div class="d-flex align-items-center mt-1">
+                                        <i class="fas fa-clock text-primary me-1"></i>
+                                        <span class="fw-bold">{{ rdv.date|date:"H:i" }}</span>
+                                        {% if rdv.duree %}
+                                        <small class="text-muted ms-2">({{ rdv.duree }} min)</small>
+                                        {% endif %}
+                                    </div>
+                                    {% if rdv.date|date:"Y-m-d" == today %}
+                                    <span class="badge bg-primary rounded-pill mt-1">Aujourd'hui</span>
+                                    {% elif rdv.date|date:"Y-m-d" <= today|add_days:1 %}
+                                    <span class="badge bg-warning text-dark rounded-pill mt-1">Demain</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-grow-1">
+                                        <span class="fw-medium text-truncate d-inline-block" style="max-width: 200px;">
+                                            {{ rdv.motif|default:"Non spécifié" }}
+                                        </span>
+                                        {% if rdv.type_consultation %}
+                                        <small class="badge bg-light text-dark border rounded-pill mt-1">
+                                            {{ rdv.get_type_consultation_display }}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                {% if rdv.statut == 'confirmé' %}
+                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                    <i class="fas fa-check-circle me-1"></i> Confirmé
+                                </span>
+                                {% elif rdv.statut == 'annulé' %}
+                                <span class="badge bg-danger rounded-pill px-3 py-2">
+                                    <i class="fas fa-times-circle me-1"></i> Annulé
+                                </span>
+                                {% elif rdv.statut == 'en_attente' %}
+                                <span class="badge bg-warning rounded-pill px-3 py-2">
+                                    <i class="fas fa-clock me-1"></i> En attente
+                                </span>
+                                {% elif rdv.statut == 'réalisé' %}
+                                <span class="badge bg-info rounded-pill px-3 py-2">
+                                    <i class="fas fa-check me-1"></i> Réalisé
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                    <i class="fas fa-question-circle me-1"></i> {{ rdv.statut|default:"Non défini" }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-end">
+                                <fieldset class="btn-group btn-group-sm">
+                                    <legend class="visually-hidden">Actions pour le rendez-vous</legend>
+                                    <a href="/rendezvous/" 
+                                       class="btn btn-outline-primary rounded-start-pill px-3"
+                                       title="Voir les détails">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    {% if rdv.statut != 'réalisé' and rdv.statut != 'annulé' %}
+                                    <button type="button"
+                                       class="btn btn-outline-info px-3"
+                                       title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    {% endif %}
+                                    {% if rdv.statut == 'confirmé' %}
+                                    <a href="/patients/" 
+                                       class="btn btn-outline-success px-3"
+                                       title="Consulter">
+                                        <i class="fas fa-stethoscope"></i>
+                                    </a>
+                                    {% endif %}
+                                    <button type="button" 
+                                            class="btn btn-outline-secondary rounded-end-pill px-3 dropdown-toggle dropdown-toggle-split"
+                                            data-bs-toggle="dropdown"
+                                            aria-expanded="false"
+                                            title="Plus d'options">
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        {% if rdv.statut == 'en_attente' %}
+                                        <li>
+                                            <a class="dropdown-item text-success" href="{% url 'rendezvous:confirmer_rendezvous' rdv.id %}">
+                                                <i class="fas fa-check-circle me-2"></i>Confirmer
+                                            </a>
+                                        </li>
+                                        {% endif %}
+                                        {% if rdv.statut != 'annulé' and rdv.statut != 'réalisé' %}
+                                        <li>
+                                            <a class="dropdown-item text-warning" href="{% url 'rendezvous:annuler_rendezvous' rdv.id %}" 
+                                               onclick="return confirm('Annuler ce rendez-vous ?')">
+                                                <i class="fas fa-times-circle me-2"></i>Annuler
+                                            </a>
+                                        </li>
+                                        {% endif %}
+                                        <li>
+                                            <a class="dropdown-item" href="{% url 'rendezvous:dupliquer_rendezvous' rdv.id %}">
+                                                <i class="fas fa-copy me-2"></i>Dupliquer
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="#">
+                                                <i class="fas fa-envelope me-2"></i>Envoyer rappel
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <a class="dropdown-item text-danger" href="/rendezvous/" 
+                                               onclick="return confirm('Supprimer définitivement ce rendez-vous ?')">
+                                                <i class="fas fa-trash me-2"></i>Supprimer
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </fieldset>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="py-5 text-center">
+                                <div class="py-5">
+                                    <i class="fas fa-calendar-times fa-3x text-muted opacity-25 mb-3"></i>
+                                    <h5 class="fw-semibold text-muted">Aucun rendez-vous</h5>
+                                    <p class="text-muted">Aucun rendez-vous n'est programmé pour le moment.</p>
+                                    <a href="/rendezvous/ajouter/" class="btn btn-primary rounded-pill mt-2">
+                                        <i class="fas fa-calendar-plus me-2"></i>Prendre un rendez-vous
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pied de tableau -->
+        {% if rendezvous.count > 0 %}
+        <div class="card-footer bg-white py-3 border-top">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                <div class="mb-2 mb-md-0">
+                    <p class="text-muted mb-0">
+                        Affichage de <span class="fw-semibold">{{ rendezvous.count }}</span> rendez-vous
+                    </p>
+                </div>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item disabled">
+                            <a class="page-link border-0" href="#">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item active">
+                            <a class="page-link border-0 bg-primary" href="#">1</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">2</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">3</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Filtres rapides -->
+    <div class="mt-4">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="?statut=tous" class="btn btn-outline-primary rounded-pill px-3">
+                <i class="fas fa-list me-2"></i>Tous
+            </a>
+            <a href="?statut=aujourdhui" class="btn btn-outline-warning rounded-pill px-3">
+                <i class="fas fa-sun me-2"></i>Aujourd'hui
+            </a>
+            <a href="?statut=confirme" class="btn btn-outline-success rounded-pill px-3">
+                <i class="fas fa-check-circle me-2"></i>Confirmés
+            </a>
+            <a href="?statut=en_attente" class="btn btn-outline-info rounded-pill px-3">
+                <i class="fas fa-clock me-2"></i>En attente
+            </a>
+            <a href="?statut=annule" class="btn btn-outline-danger rounded-pill px-3">
+                <i class="fas fa-times-circle me-2"></i>Annulés
+            </a>
+            <button class="btn btn-outline-dark rounded-pill px-3 ms-auto" onclick="window.print()">
+                <i class="fas fa-print me-2"></i>Imprimer l'agenda
+            </button>
+            <button class="btn btn-outline-success rounded-pill px-3" onclick="exporterAgenda()">
+                <i class="fas fa-calendar-alt me-2"></i>Exporter iCal
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .card {
+        transition: transform 0.2s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    
+    .table tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.03);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3);
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .rounded-pill {
+        border-radius: 50rem !important;
+    }
+    
+    .border-end-0 {
+        border-right: 0 !important;
+    }
+    
+    .border-start-0 {
+        border-left: 0 !important;
+    }
+    
+    .rounded-end-pill {
+        border-top-right-radius: 50rem !important;
+        border-bottom-right-radius: 50rem !important;
+    }
+    
+    .rounded-start-pill {
+        border-top-left-radius: 50rem !important;
+        border-bottom-left-radius: 50rem !important;
+    }
+    
+    .bg-opacity-10 {
+        background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    }
+    
+    .dropdown-toggle::after {
+        margin-left: 0.255em;
+        vertical-align: 0.155em;
+    }
+    
+    .badge.rounded-pill {
+        border-radius: 50rem !important;
+    }
+    
+    #weeklyView td {
+        min-height: 60px;
+        vertical-align: top;
+    }
+    
+    #weeklyView .position-relative {
+        min-height: 60px;
+    }
+</style>
+
+<!-- Scripts pour interactions -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Recherche en temps réel
+        const searchInput = document.getElementById('searchInput');
+        const tableRows = document.querySelectorAll('#rendezvousTable tbody tr');
+        
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            tableRows.forEach(row => {
+                if (row.querySelector('td')) {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                }
+            });
+        });
+        
+        // Filtrage par statut
+        const urlParams = new URLSearchParams(globalThis.location.search);
+        const statut = urlParams.get('statut');
+        
+        if (statut) {
+            const today = new Date().toISOString().slice(0, 10);
+            
+            tableRows.forEach(row => {
+                if (row.querySelector('td')) {
+                    const dateStr = row.dataset.date;
+                    const date = dateStr ? new Date(dateStr).toISOString().slice(0, 10) : '';
+                    const statusBadge = row.querySelector('.badge');
+                    let showRow = true;
+                    
+                    switch(statut) {
+                        case 'aujourdhui':
+                            showRow = date === today;
+                            break;
+                        case 'confirme':
+                            showRow = statusBadge && statusBadge.classList.contains('bg-success');
+                            break;
+                        case 'en_attente':
+                            showRow = statusBadge && statusBadge.classList.contains('bg-warning');
+                            break;
+                        case 'annule':
+                            showRow = statusBadge && statusBadge.classList.contains('bg-danger');
+                            break;
+                    }
+                    
+                    row.style.display = showRow ? '' : 'none';
+                }
+            });
+        }
+        
+        // Changer la vue calendrier
+        globalThis.changeView = function(viewType) {
+            const buttons = document.querySelectorAll('.btn-group .btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Ici, vous pourriez charger une vue différente via AJAX
+            alert(`Changement vers la vue ${viewType} - Fonctionnalité à implémenter`);
+        };
+        
+        // Exporter l'agenda
+        globalThis.exporterAgenda = function() {
+            // Générer un fichier iCal simple
+            const icalContent = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Cabinet Médical//Agenda//FR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+
+{% for rdv in rendezvous %}
+BEGIN:VEVENT
+UID:{{ rdv.id }}@cabinetmedical.com
+DTSTAMP:{{ rdv.date|date:'Ymd' }}T{{ rdv.date|date:'His' }}Z
+DTSTART:{{ rdv.date|date:'Ymd' }}T{{ rdv.date|date:'His' }}Z
+{% if rdv.duree %}
+DTEND:{{ rdv.date|add_minutes:rdv.duree|date:'Ymd' }}T{{ rdv.date|add_minutes:rdv.duree|date:'His' }}Z
+{% else %}
+DTEND:{{ rdv.date|add_minutes:30|date:'Ymd' }}T{{ rdv.date|add_minutes:30|date:'His' }}Z
+{% endif %}
+SUMMARY:Consultation {{ rdv.patient.utilisateur.get_full_name }}
+DESCRIPTION:{{ rdv.motif|default:"Consultation médicale" }}
+LOCATION:Cabinet Médical
+STATUS:{{ rdv.statut|upper }}
+END:VEVENT
+{% endfor %}
+END:VCALENDAR`;
+            
+            const blob = new Blob([icalContent], { type: 'text/calendar' });
+            const url = globalThis.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'agenda_cabinet_medical.ics';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            globalThis.URL.revokeObjectURL(url);
+        };
+        
+        // Tri des rendez-vous par date (plus récent d'abord)
+        const rowsArray = Array.from(tableRows);
+        rowsArray.sort((a, b) => {
+            const dateA = new Date(a.dataset.date || 0);
+            const dateB = new Date(b.dataset.date || 0);
+            return dateA - dateB;
+        });
+        
+        // Réorganiser le tableau
+        const tbody = document.querySelector('#rendezvousTable tbody');
+        rowsArray.forEach(row => tbody.appendChild(row));
+        
+        // Animation d'entrée
+        const cards = document.querySelectorAll('.card');
+        cards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100 * index);
+        });
+        
+        // Auto-refresh pour les rendez-vous aujourd'hui
+        function refreshTodayCount() {
+            const todayCount = document.querySelector('.text-primary.h3');
+            if (todayCount) {
+                // Ici, vous pourriez faire une requête AJAX pour le comptage
+                // Pour l'instant, on ne fait rien
+            }
+        }
+        
+        // Rafraîchir toutes les 5 minutes
+        setInterval(refreshTodayCount, 300000);
+    });
+</script>
+
+{% endblock %}

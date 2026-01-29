@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% block title %}Confirmation du paiement Paytech{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <!-- Carte principale de confirmation -->
+            <div class="card border-0 shadow-xl rounded-4 overflow-hidden" style="animation: popIn 0.5s ease;">
+                <!-- En-tête avec état du paiement -->
+                <div class="card-header py-5 text-center" 
+                     style="background: linear-gradient(135deg, {% if facture.payee %}#28a745{% else %}#ffc107{% endif %} 0%, {% if facture.payee %}#20c997{% else %}#ff9800{% endif %} 100%);">
+                    <div class="position-relative">
+                        <!-- Icône d'état -->
+                        <div class="bg-white bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                             style="width: 100px; height: 100px;">
+                            {% if facture.payee %}
+                            <i class="fas fa-check-circle fa-4x text-white"></i>
+                            {% else %}
+                            <div class="spinner-border text-white" role="status" style="width: 80px; height: 80px;">
+                                <span class="visually-hidden">Traitement...</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <h1 class="h2 fw-bold text-white mt-4 mb-2">
+                        {% if facture.payee %}
+                        Paiement réussi !
+                        {% else %}
+                        Traitement en cours
+                        {% endif %}
+                    </h1>
+                    <p class="text-white opacity-90 mb-0">
+                        {% if facture.payee %}
+                        Merci pour votre paiement
+                        {% else %}
+                        Votre paiement est en cours de traitement
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <!-- Corps de la carte -->
+                <div class="card-body p-5 bg-white">
+                    <!-- Message d'alerte -->
+                    {% if message %}
+                    <div class="alert alert-info border-0 rounded-3 shadow-sm mb-4" role="alert">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                <i class="fas fa-info-circle fa-lg text-info"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <p class="mb-0">{{ message }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Section : Détails de la transaction -->
+                    <div class="mb-5">
+                        <h3 class="h5 fw-semibold text-primary mb-4 d-flex align-items-center">
+                            <i class="fas fa-receipt me-2"></i>
+                            Détails de la transaction
+                        </h3>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card bg-light border-0 rounded-3 p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">Numéro de facture :</span>
+                                        <span class="badge bg-primary rounded-pill">#{{ facture.id }}</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted small">Date de création :</span>
+                                        <span class="fw-medium">{{ facture.date_creation|date:"d/m/Y H:i" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-light border-0 rounded-3 p-3 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span class="text-muted small">Montant :</span>
+                                        <span class="h5 fw-bold text-primary mb-0">{{ facture.montant }} €</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted small">Statut :</span>
+                                        {% if facture.payee %}
+                                        <span class="badge bg-success rounded-pill px-3 py-1">
+                                            <i class="fas fa-check-circle me-1"></i> Payée
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-danger rounded-pill px-3 py-1">
+                                            <i class="fas fa-times-circle me-1"></i> Non payée
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section : Informations de référence -->
+                    <div class="mb-5">
+                        <h3 class="h5 fw-semibold text-primary mb-4 d-flex align-items-center">
+                            <i class="fas fa-qrcode me-2"></i>
+                            Informations de référence
+                        </h3>
+                        
+                        <div class="card border-0 bg-primary bg-opacity-5 rounded-3 p-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h6 class="fw-semibold text-muted mb-2">
+                                        <i class="fas fa-fingerprint me-2"></i>Référence Paytech
+                                    </h6>
+                                    {% if facture.reference_paytech %}
+                                    <div class="input-group input-group-lg">
+                                        <input type="text" 
+                                               class="form-control bg-white border-2 border-primary border-opacity-25 rounded-start-3 fw-bold text-primary" 
+                                               value="{{ facture.reference_paytech }}" 
+                                               readonly
+                                               id="referenceInput">
+                                        <button class="btn btn-outline-primary border-2 border-start-0 rounded-end-3" 
+                                                type="button"
+                                                onclick="copyReference()">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                    <small class="text-muted mt-2 d-block">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Conservez cette référence pour toute réclamation
+                                    </small>
+                                    {% else %}
+                                    <div class="alert alert-warning border-0 mb-0">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-exclamation-triangle me-3 text-warning"></i>
+                                            <div>
+                                                <p class="mb-0 fw-medium">Aucune référence Paytech disponible</p>
+                                                <small class="text-muted">Contactez le support si nécessaire</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4 text-center mt-4 mt-md-0">
+                                    {% if facture.reference_paytech %}
+                                    <div class="bg-white rounded-3 p-3 d-inline-block">
+                                        <i class="fas fa-qrcode fa-4x text-primary"></i>
+                                        <small class="d-block text-muted mt-2">Code de référence</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section : Informations complémentaires -->
+                    {% if consultation %}
+                    <div class="mb-5">
+                        <h3 class="h5 fw-semibold text-primary mb-4 d-flex align-items-center">
+                            <i class="fas fa-stethoscope me-2"></i>
+                            Détails de la consultation
+                        </h3>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-0 bg-white shadow-sm rounded-3 h-100 p-3">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                            <i class="fas fa-user-injured text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <span class="text-muted small d-block">Patient</span>
+                                            <span class="fw-semibold">
+                                                {{ consultation.patient.utilisateur.get_full_name }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                            <i class="fas fa-user-md text-info"></i>
+                                        </div>
+                                        <div>
+                                            <span class="text-muted small d-block">Médecin</span>
+                                            <span class="fw-semibold">
+                                                Dr. {{ consultation.medecin.get_full_name }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-0 bg-white shadow-sm rounded-3 h-100 p-3">
+                                    <div class="mb-3">
+                                        <span class="text-muted small d-block">Date</span>
+                                        <span class="fw-semibold">
+                                            {{ consultation.date|date:"d/m/Y à H:i" }}
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Motif</span>
+                                        <span class="fw-semibold">
+                                            {{ consultation.motif|default:"Non spécifié" }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Section : Actions -->
+                    <div class="border-top pt-4">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <a href="{% url 'factures:liste_factures' %}" class="btn btn-outline-secondary rounded-pill w-100 py-3">
+                                    <i class="fas fa-list me-2"></i>Voir toutes les factures
+                                </a>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {% if not facture.payee %}
+                                <a href="#" class="btn btn-primary rounded-pill w-100 py-3 shadow-sm">
+                                    <i class="fas fa-credit-card me-2"></i>Procéder au paiement
+                                </a>
+                                {% else %}
+                                <button class="btn btn-success rounded-pill w-100 py-3" onclick="window.print()">
+                                    <i class="fas fa-print me-2"></i>Imprimer la confirmation
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            <a href="{% url 'dashboard' %}" class="text-decoration-none text-muted">
+                                <i class="fas fa-home me-1"></i>Retour à l'accueil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Message d'aide -->
+            <div class="alert alert-light border-0 shadow-sm rounded-3 mt-4">
+                <div class="d-flex">
+                    <div class="me-3">
+                        <i class="fas fa-question-circle fa-lg text-primary"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-semibold mb-2">Besoin d'aide ?</h6>
+                        <p class="small text-muted mb-0">
+                            En cas de problème avec votre paiement, contactez notre service client au 
+                            <strong>+221 33 123 45 67</strong> ou par email à 
+                            <strong>support@paytech.sn</strong> en fournissant la référence Paytech.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .rounded-start-3 {
+        border-top-left-radius: 1rem !important;
+        border-bottom-left-radius: 1rem !important;
+    }
+    
+    .rounded-end-3 {
+        border-top-right-radius: 1rem !important;
+        border-bottom-right-radius: 1rem !important;
+    }
+    
+    .bg-opacity-10 {
+        background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    }
+    
+    .border-2 {
+        border-width: 2px !important;
+    }
+    
+    .card-header {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 20px 20px;
+        opacity: 0.3;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+    }
+    
+    .badge.rounded-pill {
+        border-radius: 50rem !important;
+    }
+    
+    .input-group-lg .form-control {
+        padding: 0.75rem 1rem;
+        font-size: 1.1rem;
+    }
+    
+    @media print {
+        .btn, .input-group .btn, .alert {
+            display: none !important;
+        }
+    }
+</style>
+
+<!-- Scripts pour interactions -->
+<script>
+    function copyReference() {
+        const referenceInput = document.getElementById('referenceInput');
+        if (referenceInput) {
+            referenceInput.select();
+            referenceInput.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            
+            // Notification temporaire
+            const originalContent = referenceInput.nextElementSibling.innerHTML;
+            referenceInput.nextElementSibling.innerHTML = '<i class="fas fa-check me-1"></i> Référence copiée !';
+            
+            setTimeout(() => {
+                referenceInput.nextElementSibling.innerHTML = originalContent;
+            }, 2000);
+        }
+    }
+    
+    // Animation d'entrée
+    document.addEventListener('DOMContentLoaded', function() {
+        const card = document.querySelector('.card');
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 100);
+    });
+</script>
+
+{% endblock %}

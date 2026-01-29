@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle consultation{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête amélioré -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="h3 fw-bold text-primary mb-1">Nouvelle consultation</h1>
+            <p class="text-muted">Enregistrez une nouvelle consultation médicale</p>
+        </div>
+        <div>
+            <i class="fas fa-stethoscope fa-2x text-primary opacity-75"></i>
+        </div>
+    </div>
+
+    <!-- Messages de notification modernes -->
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show d-flex align-items-center shadow-sm border-0" role="alert">
+            <i class="fas 
+                {% if message.tags == 'success' %}fa-check-circle
+                {% elif message.tags == 'danger' %}fa-exclamation-circle
+                {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                {% else %}fa-info-circle
+                {% endif %} 
+                me-3"></i>
+            <div>{{ message }}</div>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Formulaire avec design moderne -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-primary bg-gradient text-white py-4">
+            <div class="d-flex align-items-center">
+                <div class="bg-white bg-opacity-25 rounded-circle p-3 me-3">
+                    <i class="fas fa-file-medical fa-lg"></i>
+                </div>
+                <div>
+                    <h2 class="h5 mb-1 fw-semibold">Détails de la consultation</h2>
+                    <p class="mb-0 opacity-90">Remplissez tous les champs requis</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <form method="post" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <!-- Section 1 : Patient et Médecin -->
+                <div class="row mb-5">
+                    <div class="col-md-6 mb-4">
+                        <div class="form-floating">
+                            <select class="form-select border-start-0 border-end-0 border-top-0 rounded-0 border-bottom border-primary px-0" id="patient" name="patient" required>
+                                <option value="" selected disabled>Sélectionner un patient</option>
+                                {% for patient in patients %}
+                                <option value="{{ patient.id }}">
+                                    {{ patient.utilisateur.last_name }} {{ patient.utilisateur.first_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <label for="patient" class="text-muted">
+                                <i class="fas fa-user-injured me-2"></i>Patient
+                            </label>
+                            <div class="invalid-feedback">
+                                Veuillez sélectionner un patient.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <div class="form-floating">
+                            <select class="form-select border-start-0 border-end-0 border-top-0 rounded-0 border-bottom border-primary px-0" id="medecin" name="medecin" required>
+                                <option value="" selected disabled>Sélectionner un médecin</option>
+                                {% for medecin in medecins %}
+                                <option value="{{ medecin.id }}">
+                                    Dr. {{ medecin.last_name }} {{ medecin.first_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <label for="medecin" class="text-muted">
+                                <i class="fas fa-user-md me-2"></i>Médecin traitant
+                            </label>
+                            <div class="invalid-feedback">
+                                Veuillez sélectionner un médecin.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2 : Diagnostic et Notes -->
+                <div class="row mb-5">
+                    <div class="col-md-6 mb-4">
+                        <div class="form-group">
+                            <label for="diagnostic" class="form-label fw-semibold mb-3">
+                                <i class="fas fa-diagnoses me-2 text-primary"></i>Diagnostic principal
+                            </label>
+                            <textarea class="form-control border-2 border-primary border-opacity-25 rounded-3 p-3 focus-shadow" 
+                                     id="diagnostic" 
+                                     name="diagnostic" 
+                                     rows="5" 
+                                     placeholder="Décrivez le diagnostic..." 
+                                     required></textarea>
+                            <div class="form-text mt-2">
+                                <small><i class="fas fa-info-circle me-1"></i> Ce champ est obligatoire</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <div class="form-group">
+                            <label for="notes" class="form-label fw-semibold mb-3">
+                                <i class="fas fa-clipboard-list me-2 text-primary"></i>Notes complémentaires
+                            </label>
+                            <textarea class="form-control border-2 border-primary border-opacity-25 rounded-3 p-3 focus-shadow" 
+                                     id="notes" 
+                                     name="notes" 
+                                     rows="5" 
+                                     placeholder="Ajoutez des observations, traitements prescrits, recommandations..."></textarea>
+                            <div class="form-text mt-2">
+                                <small><i class="fas fa-lightbulb me-1"></i> Optionnel - pour informations supplémentaires</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons d'action -->
+                <div class="d-flex justify-content-end pt-4 border-top">
+                    <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-4 py-2 me-3">
+                        <i class="fas fa-arrow-left me-2"></i>Annuler
+                    </a>
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm">
+                        <i class="fas fa-save me-2"></i>Enregistrer la consultation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Style additionnel pour améliorations visuelles -->
+<style>
+    .focus-shadow:focus {
+        border-color: #4dabf7 !important;
+        box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15) !important;
+        outline: 0;
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .bg-gradient {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+    }
+    
+    .border-primary {
+        border-color: #4dabf7 !important;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #4dabf7;
+        box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15);
+    }
+</style>
+
+{% endblock %}

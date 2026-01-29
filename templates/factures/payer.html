@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+{% block title %}Paiement de la facture{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <!-- Carte principale de paiement -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <!-- En-tête -->
+                <div class="card-header py-5 text-center bg-primary text-white"
+                     style="background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);">
+                    <div class="position-relative">
+                        <!-- Icône de paiement -->
+                        <div class="bg-white bg-opacity-25 rounded-circle d-inline-flex align-items-center justify-content-center" 
+                             style="width: 100px; height: 100px;">
+                            <i class="fas fa-credit-card fa-3x text-white"></i>
+                        </div>
+                        
+                        <!-- Badge de montant -->
+                        <div class="position-absolute top-0 end-0">
+                            <span class="badge bg-warning rounded-pill px-3 py-2 shadow">
+                                <i class="fas fa-money-bill-wave me-1"></i>
+                                {{ facture.montant }} FCFA
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <h1 class="h3 fw-bold text-white mt-4 mb-2">Paiement sécurisé</h1>
+                    <p class="text-white opacity-90 mb-0">
+                        Finalisez le paiement de votre facture médicale
+                    </p>
+                </div>
+                
+                <!-- Corps de la carte -->
+                <div class="card-body p-4 p-md-5">
+                    <!-- Messages d'alerte -->
+                    {% if messages %}
+                    <div class="mb-4">
+                        {% for message in messages %}
+                        <div class="alert alert-danger border-0 rounded-3 shadow-sm" role="alert">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-danger bg-opacity-10 rounded-circle p-2 me-3">
+                                    <i class="fas fa-exclamation-circle fa-lg text-danger"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="alert-heading fw-semibold mb-1">Erreur de paiement</h6>
+                                    <p class="mb-0 small">{{ message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Résumé de la facture -->
+                    <div class="card bg-light border-0 rounded-3 p-4 mb-5">
+                        <h3 class="h5 fw-semibold text-primary mb-4">
+                            <i class="fas fa-receipt me-2"></i>
+                            Récapitulatif de la facture
+                        </h3>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-hashtag text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Numéro de facture</span>
+                                        <span class="fw-bold h5">#{{ facture.id }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-calendar-check text-success"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Date d'émission</span>
+                                        <span class="fw-semibold">{{ facture.date_emission|date:"d/m/Y" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Détails de la consultation -->
+                        <div class="border-top pt-4 mt-3">
+                            <h6 class="fw-semibold text-muted mb-3">
+                                <i class="fas fa-stethoscope me-2"></i>
+                                Détails de la consultation
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <span class="text-muted small d-block">Patient</span>
+                                        <span class="fw-medium">
+                                            {{ facture.consultation.patient.utilisateur.get_full_name }}
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <span class="text-muted small d-block">Date consultation</span>
+                                        <span class="fw-medium">
+                                            {{ facture.consultation.date|date:"d/m/Y" }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <span class="text-muted small d-block">Médecin</span>
+                                        <span class="fw-medium">
+                                            Dr. {{ facture.consultation.medecin.get_full_name }}
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <span class="text-muted small d-block">Motif</span>
+                                        <span class="fw-medium">
+                                            {{ facture.consultation.motif|default:"Consultation médicale" }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Options de paiement -->
+                    <div class="mb-5">
+                        <h3 class="h5 fw-semibold text-primary mb-4">
+                            <i class="fas fa-wallet me-2"></i>
+                            Méthodes de paiement
+                        </h3>
+                        
+                        <div class="row g-3">
+                            <!-- Paytech -->
+                            <div class="col-md-6">
+                                <div class="card border-2 border-primary h-100">
+                                    <div class="card-body text-center p-4">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 mb-3 d-inline-block">
+                                            <i class="fas fa-mobile-alt fa-2x text-primary"></i>
+                                        </div>
+                                        <h6 class="fw-bold text-primary mb-2">Paytech Mobile Money</h6>
+                                        <p class="text-muted small mb-3">
+                                            Paiement sécurisé via Orange Money, Free Money, Wave
+                                        </p>
+                                        <form method="post" class="mt-3">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm">
+                                                <i class="fas fa-bolt me-2"></i>Payer avec Paytech
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Carte bancaire / Stripe -->
+                            <div class="col-md-6">
+                                <div class="card border-2 border-info h-100">
+                                    <div class="card-body text-center p-4">
+                                        <div class="bg-info bg-opacity-10 rounded-circle p-3 mb-3 d-inline-block">
+                                            <i class="fas fa-credit-card fa-2x text-info"></i>
+                                        </div>
+                                        <h6 class="fw-bold text-info mb-2">Carte Bancaire</h6>
+                                        <p class="text-muted small mb-3">
+                                            Visa, MasterCard, paiement sécurisé SSL
+                                        </p>
+                                        <form method="post" action="{% url 'factures:payer_stripe' facture.id %}" class="mt-3">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-info rounded-pill px-4 py-2 shadow-sm">
+                                                <i class="fas fa-lock me-2"></i>Payer avec Stripe
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Informations de sécurité -->
+                    <div class="alert alert-light border-0 rounded-3 mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                                <i class="fas fa-shield-alt fa-lg text-success"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-semibold mb-1">Paiement 100% sécurisé</h6>
+                                <p class="small text-muted mb-0">
+                                    <i class="fas fa-lock me-1"></i>
+                                    Vos informations de paiement sont cryptées et protégées.
+                                    Aucune donnée bancaire n'est conservée sur nos serveurs.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="d-flex justify-content-between pt-4 border-top">
+                        <a href="{% url 'factures:liste_factures' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                            <i class="fas fa-arrow-left me-2"></i>Retour aux factures
+                        </a>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <small class="text-muted d-block">Montant total à payer</small>
+                                <span class="h4 fw-bold text-primary">{{ facture.montant }} FCFA</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Processus de paiement -->
+            <div class="mt-4">
+                <h5 class="fw-semibold text-primary mb-3">
+                    <i class="fas fa-sync-alt me-2"></i>Processus de paiement
+                </h5>
+                <div class="row text-center">
+                    <div class="col">
+                        <div class="position-relative">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                                <i class="fas fa-1 fa-lg text-primary"></i>
+                            </div>
+                            <h6 class="fw-semibold small">Sélection</h6>
+                            <p class="text-muted small">Choisissez Paytech</p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="position-relative">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                                <i class="fas fa-2 fa-lg text-primary"></i>
+                            </div>
+                            <h6 class="fw-semibold small">Redirection</h6>
+                            <p class="text-muted small">Vers la plateforme sécurisée</p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="position-relative">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                                <i class="fas fa-3 fa-lg text-primary"></i>
+                            </div>
+                            <h6 class="fw-semibold small">Validation</h6>
+                            <p class="text-muted small">Confirmation du paiement</p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="position-relative">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                                <i class="fas fa-4 fa-lg text-primary"></i>
+                            </div>
+                            <h6 class="fw-semibold small">Confirmation</h6>
+                            <p class="text-muted small">Retour sur l'application</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FAQ -->
+            <div class="card border-0 shadow-sm rounded-3 mt-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-semibold text-primary mb-3">
+                        <i class="fas fa-question-circle me-2"></i>Questions fréquentes
+                    </h5>
+                    <div class="accordion accordion-flush" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    <i class="fas fa-mobile-alt me-2"></i>
+                                    Quels opérateurs mobiles sont acceptés ?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Paytech accepte Orange Money, Free Money et Wave. Votre compte mobile money doit être actif et disposer du solde nécessaire.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    <i class="fas fa-clock me-2"></i>
+                                    Combien de temps dure le traitement ?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Le paiement est traité instantanément. Vous recevrez une confirmation immédiate sur votre téléphone et dans l'application.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    <i class="fas fa-shield-alt me-2"></i>
+                                    Mes données sont-elles sécurisées ?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Oui, toutes les transactions sont cryptées avec la technologie SSL. Paytech est certifié PCI DSS pour la sécurité des paiements.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .rounded-3 {
+        border-radius: 0.75rem !important;
+    }
+    
+    .bg-opacity-10 {
+        background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    }
+    
+    .border-2 {
+        border-width: 2px !important;
+    }
+    
+    .card-header {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .card-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+        background-size: 20px 20px;
+        opacity: 0.3;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+    }
+    
+    .badge.rounded-pill {
+        border-radius: 50rem !important;
+    }
+    
+    .accordion-button {
+        font-weight: 500;
+    }
+    
+    .accordion-button:not(.collapsed) {
+        color: #ffffff;
+        background-color: #0a58ca;
+    }
+    
+    .position-relative::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: -50%;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, #0d6efd 0%, rgba(13, 110, 253, 0.1) 100%);
+        z-index: -1;
+    }
+    
+    @media (max-width: 768px) {
+        .position-relative::after {
+            display: none;
+        }
+    }
+</style>
+
+<!-- Script pour l'animation -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animation d'entrée
+        const card = document.querySelector('.card');
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, 100);
+        
+        // Confirmation avant paiement
+        const payButtons = document.querySelectorAll('button[type="submit"]');
+        payButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                const confirmation = confirm(`Confirmez-vous le paiement de ${this.closest('.btn-lg') ? '{{ facture.montant }} FCFA' : ''} ?\n\nVous serez redirigé vers Paytech.`);
+                if (!confirmation) {
+                    e.preventDefault();
+                } else {
+                    // Afficher un loader
+                    button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Redirection vers Paytech...';
+                    button.disabled = true;
+                }
+            });
+        });
+    });
+</script>
+
+{% endblock %}

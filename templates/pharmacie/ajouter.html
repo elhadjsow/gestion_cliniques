@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+{% block title %}Ajouter un médicament{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête avec navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'pharmacie:liste_medicaments' %}" class="text-decoration-none">Pharmacie</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Nouveau médicament</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-primary mb-2">Ajouter un médicament</h1>
+            <p class="text-muted mb-0">Enregistrez un nouveau médicament dans l'inventaire</p>
+        </div>
+        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+            <i class="fas fa-pills fa-2x text-primary"></i>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulaire principal -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-4 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-capsules text-primary"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-semibold mb-1">Informations du médicament</h2>
+                            <p class="text-muted mb-0">Remplissez les détails du médicament</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Section : Informations de base -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Informations de base
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="nom" 
+                                               name="nom" 
+                                               placeholder="Paracétamol 500mg" 
+                                               required>
+                                        <label for="nom" class="text-muted">
+                                            <i class="fas fa-tag me-2"></i>Nom du médicament
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Nom commercial (ex: Doliprane 500mg)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="dci" 
+                                               name="dci" 
+                                               placeholder="Paracétamol">
+                                        <label for="dci" class="text-muted">
+                                            <i class="fas fa-flask me-2"></i>Dénomination Commune Internationale
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Principe actif (ex: Paracétamol)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 mb-4">
+                                    <div class="form-floating">
+                                        <textarea class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                  id="description" 
+                                                  name="description" 
+                                                  placeholder="Antalgique, antipyrétique..."
+                                                  style="height: 100px"></textarea>
+                                        <label for="description" class="text-muted">
+                                            <i class="fas fa-align-left me-2"></i>Description
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Usage, indications, effets
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section : Stock et prix -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-boxes me-2"></i>
+                                Stock et prix
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="number" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="stock" 
+                                               name="stock" 
+                                               placeholder="100" 
+                                               min="0" 
+                                               required>
+                                        <label for="stock" class="text-muted">
+                                            <i class="fas fa-layer-group me-2"></i>Quantité en stock
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Nombre d'unités disponibles
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="number" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="prix_unitaire" 
+                                               name="prix_unitaire" 
+                                               placeholder="2.50" 
+                                               step="0.01" 
+                                               min="0" 
+                                               required>
+                                        <label for="prix_unitaire" class="text-muted">
+                                            <i class="fas fa-euro-sign me-2"></i>Prix unitaire (€)
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Prix de vente HT par unité
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="number" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="seuil_alerte" 
+                                               name="seuil_alerte" 
+                                               placeholder="10" 
+                                               min="0">
+                                        <label for="seuil_alerte" class="text-muted">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>Seuil d'alerte
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Alerte quand stock ≤ à cette valeur
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="number" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="prix_achat" 
+                                               name="prix_achat" 
+                                               placeholder="1.80" 
+                                               step="0.01" 
+                                               min="0">
+                                        <label for="prix_achat" class="text-muted">
+                                            <i class="fas fa-shopping-cart me-2"></i>Prix d'achat (€)
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Prix d'achat HT pour calcul de marge
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section : Détails médicaux -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-file-medical me-2"></i>
+                                Détails médicaux
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                id="forme" 
+                                                name="forme">
+                                            <option value="" selected>Sélectionner...</option>
+                                            <option value="comprime">Comprimé</option>
+                                            <option value="gelule">Gélule</option>
+                                            <option value="sirop">Sirop</option>
+                                            <option value="pommade">Pommade</option>
+                                            <option value="injection">Injection</option>
+                                            <option value="suppositoire">Suppositoire</option>
+                                            <option value="collyre">Collyre</option>
+                                            <option value="autre">Autre</option>
+                                        </select>
+                                        <label for="forme" class="text-muted">
+                                            <i class="fas fa-capsules me-2"></i>Forme galénique
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="dosage" 
+                                               name="dosage" 
+                                               placeholder="500mg">
+                                        <label for="dosage" class="text-muted">
+                                            <i class="fas fa-weight me-2"></i>Dosage
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Concentration (ex: 500mg, 1g)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                id="classe_therapeutique" 
+                                                name="classe_therapeutique">
+                                            <option value="" selected>Sélectionner...</option>
+                                            <option value="antalgique">Antalgique</option>
+                                            <option value="anti_inflammatoire">Anti-inflammatoire</option>
+                                            <option value="antibiotique">Antibiotique</option>
+                                            <option value="antihistaminique">Antihistaminique</option>
+                                            <option value="cardiologie">Cardiologie</option>
+                                            <option value="psychiatrie">Psychiatrie</option>
+                                            <option value="autre">Autre</option>
+                                        </select>
+                                        <label for="classe_therapeutique" class="text-muted">
+                                            <i class="fas fa-heartbeat me-2"></i>Classe thérapeutique
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="laboratoire" 
+                                               name="laboratoire" 
+                                               placeholder="Sanofi">
+                                        <label for="laboratoire" class="text-muted">
+                                            <i class="fas fa-industry me-2"></i>Laboratoire
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Fabricant (ex: Sanofi, Bayer)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section : Informations supplémentaires -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-notes-medical me-2"></i>
+                                Informations supplémentaires
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="code_cip" 
+                                               name="code_cip" 
+                                               placeholder="3400931234567">
+                                        <label for="code_cip" class="text-muted">
+                                            <i class="fas fa-barcode me-2"></i>Code CIP
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Code Identifiant de Présentation
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                id="prescription" 
+                                                name="prescription">
+                                            <option value="non" selected>Non</option>
+                                            <option value="simple">Prescription simple</option>
+                                            <option value="restreinte">Prescription restreinte</option>
+                                            <option value="stupefiant">Stupéfiant</option>
+                                        </select>
+                                        <label for="prescription" class="text-muted">
+                                            <i class="fas fa-prescription me-2"></i>Type de prescription
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="date" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="date_peremption" 
+                                               name="date_peremption">
+                                        <label for="date_peremption" class="text-muted">
+                                            <i class="fas fa-calendar-times me-2"></i>Date de péremption
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <input type="text" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="lot" 
+                                               name="lot" 
+                                               placeholder="LOT12345">
+                                        <label for="lot" class="text-muted">
+                                            <i class="fas fa-box me-2"></i>Numéro de lot
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex justify-content-between pt-4 border-top">
+                            <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-danger rounded-pill px-4 py-2 me-3">
+                                    <i class="fas fa-redo me-2"></i>Réinitialiser
+                                </button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm">
+                                    <i class="fas fa-save me-2"></i>Enregistrer le médicament
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panneau latéral d'aide -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white py-4">
+                    <h3 class="h5 fw-semibold mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Guide d'ajout
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-check-circle me-2"></i>Champs obligatoires
+                        </h6>
+                        <ul class="list-unstyled text-muted">
+                            <li class="mb-2">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                <strong>Nom du médicament</strong> - Identification
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                <strong>Stock initial</strong> - Gestion d'inventaire
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                <strong>Prix unitaire</strong> - Facturation
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Règles importantes
+                        </h6>
+                        <div class="alert alert-warning border-0 small">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Pour les médicaments sous prescription restreinte ou stupéfiants, 
+                            une double vérification est obligatoire selon la réglementation.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-calculator me-2"></i>Calcul automatique
+                        </h6>
+                        <div class="card bg-light border-0 rounded-3 p-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Marge estimée :</span>
+                                <span class="fw-semibold" id="margeEstimee">--</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Valeur stock :</span>
+                                <span class="fw-semibold" id="valeurStock">--</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-history me-2"></i>Derniers ajouts
+                        </h6>
+                        <div class="list-group list-group-flush">
+                            {% for medicament in derniers_medicaments|slice:":3" %}
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-medium">{{ medicament.nom|truncatechars:20 }}</span>
+                                    <span class="badge bg-primary rounded-pill">{{ medicament.stock }}</span>
+                                </div>
+                                <small class="text-muted">{{ medicament.prix_unitaire }} € • {{ medicament.get_classe_therapeutique_display }}</small>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted small">Aucun médicament récent</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info border-0 small">
+                        <h6 class="fw-semibold mb-2">
+                            <i class="fas fa-tags me-2"></i>Astuces
+                        </h6>
+                        <ul class="mb-0 ps-3">
+                            <li>Scannez le code-barres si disponible</li>
+                            <li>Utilisez la DCI pour éviter les doublons</li>
+                            <li>Définissez un seuil d'alerte réaliste</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .focus-shadow:focus {
+        border-color: #4dabf7 !important;
+        box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15) !important;
+        outline: 0;
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .bg-opacity-10 {
+        opacity: 0.1;
+    }
+    
+    .sticky-top {
+        position: -webkit-sticky;
+        position: sticky;
+    }
+    
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+    }
+    
+    .breadcrumb-item.active {
+        color: #6c757d;
+    }
+    
+    .form-floating > .form-control {
+        height: calc(3.5rem + 2px);
+        min-height: calc(3.5rem + 2px);
+    }
+    
+    .form-floating > .form-control:focus,
+    .form-floating > .form-control:not(:placeholder-shown) {
+        padding-top: 1.625rem;
+        padding-bottom: 0.625rem;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+    }
+    
+    .list-group-item {
+        background: transparent;
+    }
+    
+    textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    .badge.rounded-pill {
+        border-radius: 50rem !important;
+    }
+</style>
+
+<!-- Scripts pour les interactions -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Calcul automatique de la marge et valeur du stock
+        const prixAchatInput = document.getElementById('prix_achat');
+        const prixVenteInput = document.getElementById('prix_unitaire');
+        const stockInput = document.getElementById('stock');
+        const margeEstimee = document.getElementById('margeEstimee');
+        const valeurStock = document.getElementById('valeurStock');
+        
+        function calculerStats() {
+            const prixAchat = Number.parseFloat(prixAchatInput.value) || 0;
+            const prixVente = Number.parseFloat(prixVenteInput.value) || 0;
+            const stock = Number.parseInt(stockInput.value, 10) || 0;
+            
+            // Calcul marge
+            if (prixAchat > 0 && prixVente > 0) {
+                const marge = prixVente - prixAchat;
+                const tauxMarge = ((marge / prixAchat) * 100).toFixed(1);
+                margeEstimee.textContent = marge.toFixed(2) + ' € (' + tauxMarge + '%)';
+            } else {
+                margeEstimee.textContent = '--';
+            }
+            
+            // Calcul valeur stock
+            if (stock > 0 && prixVente > 0) {
+                const valeur = stock * prixVente;
+                valeurStock.textContent = valeur.toFixed(2) + ' €';
+            } else {
+                valeurStock.textContent = '--';
+            }
+        }
+        
+        // Écouter les changements
+        [prixAchatInput, prixVenteInput, stockInput].forEach(input => {
+            input.addEventListener('input', calculerStats);
+        });
+        
+        // Initialiser les calculs
+        calculerStats();
+        
+        // Validation du formulaire
+        const form = document.querySelector('.needs-validation');
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                // Scroll vers le premier champ invalide
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) {
+                    firstInvalid.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'center' 
+                    });
+                    firstInvalid.focus();
+                }
+            }
+            form.classList.add('was-validated');
+        }, false);
+        
+        // Gestion de la date de péremption
+        const datePeremptionInput = document.getElementById('date_peremption');
+        if (datePeremptionInput) {
+            // Définir la date minimum (aujourd'hui)
+            const today = new Date().toISOString().split('T')[0];
+            datePeremptionInput.min = today;
+            
+            // Ajouter un avertissement si date proche
+            datePeremptionInput.addEventListener('change', function() {
+                const selectedDate = new Date(this.value);
+                const today = new Date();
+                const diffTime = selectedDate - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays < 30) {
+                    this.classList.add('border-warning');
+                    this.nextElementSibling.innerHTML = '<i class="fas fa-exclamation-triangle me-1 text-warning"></i> Péremption dans moins de 30 jours';
+                } else {
+                    this.classList.remove('border-warning');
+                    this.nextElementSibling.innerHTML = '<i class="fas fa-info-circle me-1"></i> Date de péremption';
+                }
+            });
+        }
+        
+        // Auto-format du code CIP
+        const codeCipInput = document.getElementById('code_cip');
+        if (codeCipInput) {
+            codeCipInput.addEventListener('input', function(e) {
+                let value = e.target.value.replaceAll(/\D/g, '');
+                if (value.length > 13) value = value.substring(0, 13);
+                e.target.value = value;
+            });
+        }
+    });
+</script>
+
+{% endblock %}

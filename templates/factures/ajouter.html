@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block title %}Générer une facture{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête avec navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'factures:liste_factures' %}" class="text-decoration-none">Factures</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Nouvelle facture</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-primary mb-2">Générer une facture</h1>
+            <p class="text-muted mb-0">Créez une nouvelle facture pour une consultation médicale</p>
+        </div>
+        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+            <i class="fas fa-file-invoice-dollar fa-2x text-primary"></i>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulaire principal -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-4 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-receipt text-primary"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-semibold mb-1">Détails de la facture</h2>
+                            <p class="text-muted mb-0">Remplissez les informations nécessaires</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Section Consultation -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-stethoscope me-2"></i>
+                                Sélection de la consultation
+                            </h4>
+                            <div class="form-floating">
+                                <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                        id="consultation" 
+                                        name="consultation" 
+                                        required>
+                                    <option value="" selected disabled>Choisir une consultation...</option>
+                                    {% for consultation in consultations %}
+                                    <option value="{{ consultation.id }}" 
+                                            data-patient="{{ consultation.patient.utilisateur.get_full_name }}"
+                                            data-medecin="Dr. {{ consultation.medecin.get_full_name }}"
+                                            data-date="{{ consultation.date|date:'d/m/Y' }}"
+                                            data-motif="{{ consultation.motif }}">
+                                        {{ consultation.date|date:"d/m/Y" }} - {{ consultation.patient.utilisateur.get_full_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <label for="consultation" class="text-muted">
+                                    <i class="fas fa-calendar-check me-2"></i>Consultation
+                                </label>
+                                <div class="form-text mt-2">
+                                    <i class="fas fa-info-circle me-1"></i> Sélectionnez la consultation à facturer
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aperçu de la consultation sélectionnée -->
+                        <div class="card bg-light border-0 rounded-3 p-4 mb-5" id="consultationPreview" style="display: none;">
+                            <h5 class="fw-semibold mb-3">
+                                <i class="fas fa-eye me-2"></i>Aperçu de la consultation
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <span class="text-muted small">Patient :</span>
+                                        <p class="fw-semibold mb-0" id="previewPatient">-</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <span class="text-muted small">Date :</span>
+                                        <p class="fw-semibold mb-0" id="previewDate">-</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <span class="text-muted small">Médecin :</span>
+                                        <p class="fw-semibold mb-0" id="previewMedecin">-</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <span class="text-muted small">Motif :</span>
+                                        <p class="fw-semibold mb-0" id="previewMotif">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section Montant -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-money-bill-wave me-2"></i>
+                                Informations financières
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-4">
+                                        <input type="number" 
+                                               class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                               id="montant" 
+                                               name="montant" 
+                                               step="0.01" 
+                                               min="0" 
+                                               placeholder="0.00" 
+                                               required>
+                                        <label for="montant" class="text-muted">
+                                            <i class="fas fa-coins me-2"></i>Montant (FCFA)
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Montant total de la consultation
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card bg-light border-0 rounded-3 h-100 p-4">
+                                        <h6 class="fw-semibold text-muted mb-3">
+                                            <i class="fas fa-calculator me-2"></i>Calcul automatique
+                                        </h6>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="text-muted">Montant HT :</span>
+                                            <span class="fw-semibold" id="montantHT">0 FCFA</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-3">
+                                            <span class="text-muted">TVA (18%) :</span>
+                                            <span class="fw-semibold text-danger" id="montantTVA">0 FCFA</span>
+                                        </div>
+                                        <hr class="my-2">
+                                        <div class="d-flex justify-content-between">
+                                            <span class="fw-semibold">Total TTC :</span>
+                                            <span class="fw-bold text-primary h5 mb-0" id="montantTTC">0 FCFA</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section Options supplémentaires -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-cogs me-2"></i>
+                                Options supplémentaires
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="envoyerEmail" name="envoyer_email">
+                                        <label class="form-check-label fw-medium" for="envoyerEmail">
+                                            <i class="fas fa-envelope me-2"></i>Envoyer par email au patient
+                                        </label>
+                                        <div class="form-text">La facture sera envoyée automatiquement</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="genererPDF" name="generer_pdf" checked>
+                                        <label class="form-check-label fw-medium" for="genererPDF">
+                                            <i class="fas fa-file-pdf me-2"></i>Générer un PDF
+                                        </label>
+                                        <div class="form-text">Document téléchargeable</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex justify-content-between pt-4 border-top">
+                            <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-danger rounded-pill px-4 py-2 me-3">
+                                    <i class="fas fa-redo me-2"></i>Réinitialiser
+                                </button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm">
+                                    <i class="fas fa-file-invoice me-2"></i>Générer la facture
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panneau latéral d'informations -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white py-4">
+                    <h3 class="h5 fw-semibold mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Informations
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-lightbulb me-2"></i>Conseils
+                        </h6>
+                        <ul class="list-unstyled text-muted">
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Vérifiez les informations avant validation
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Le montant doit inclure tous les frais
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                La facture est numérotée automatiquement
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-history me-2"></i>Dernières factures
+                        </h6>
+                        <div class="list-group list-group-flush">
+                            {% for facture in recent_factures|slice:":3" %}
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-medium">Facture #{{ facture.numero }}</span>
+                                    <span class="text-success fw-bold">{{ facture.montant }} FCFA</span>
+                                </div>
+                                <small class="text-muted">{{ facture.date_creation|date:"d/m/Y" }}</small>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted small">Aucune facture récente</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning border-0">
+                        <h6 class="alert-heading fw-semibold">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Important
+                        </h6>
+                        <p class="small mb-0">
+                            Une fois générée, la facture ne peut plus être modifiée.
+                            Vérifiez soigneusement toutes les informations.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .focus-shadow:focus {
+        border-color: #4dabf7 !important;
+        box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15) !important;
+        outline: 0;
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .bg-opacity-10 {
+        opacity: 0.1;
+    }
+    
+    .sticky-top {
+        position: -webkit-sticky;
+        position: sticky;
+    }
+    
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+    }
+    
+    .breadcrumb-item.active {
+        color: #6c757d;
+    }
+    
+    .form-switch .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+    }
+    
+    .list-group-item {
+        background: transparent;
+    }
+</style>
+
+<!-- Scripts pour les interactions -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const consultationSelect = document.getElementById('consultation');
+        const montantInput = document.getElementById('montant');
+        const consultationPreview = document.getElementById('consultationPreview');
+        
+        // Aperçu de la consultation sélectionnée
+        consultationSelect.addEventListener('change', function() {
+            if (this.value) {
+                const selectedOption = this.options[this.selectedIndex];
+                consultationPreview.style.display = 'block';
+                document.getElementById('previewPatient').textContent = selectedOption.dataset.patient;
+                document.getElementById('previewMedecin').textContent = selectedOption.dataset.medecin;
+                document.getElementById('previewDate').textContent = selectedOption.dataset.date;
+                document.getElementById('previewMotif').textContent = selectedOption.dataset.motif;
+            } else {
+                consultationPreview.style.display = 'none';
+            }
+        });
+        
+        // Calcul automatique TVA
+        montantInput.addEventListener('input', function() {
+            const montant = Number.parseFloat(this.value) || 0;
+            const tva = montant * 0.18;
+            const ttc = montant + tva;
+            
+            document.getElementById('montantHT').textContent = montant.toFixed(2) + ' FCFA';
+            document.getElementById('montantTVA').textContent = tva.toFixed(2) + ' FCFA';
+            document.getElementById('montantTTC').textContent = ttc.toFixed(2) + ' FCFA';
+        });
+        
+        // Validation du formulaire
+        const form = document.querySelector('.needs-validation');
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+</script>
+
+{% endblock %}

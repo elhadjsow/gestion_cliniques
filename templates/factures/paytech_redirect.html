@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Paiement Paytech - Simulation{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-xl-5">
+            <!-- Carte de redirection Paytech -->
+            <div class="card border-0 shadow-xl rounded-4 overflow-hidden" style="animation: slideIn 0.5s ease;">
+                
+                <!-- En-tête Paytech -->
+                <div class="card-header bg-white p-4 text-center border-0">
+                    <div style="height: 60px; display: flex; align-items: center; justify-content: center;">
+                        <h3 class="text-primary fw-bold mb-0">PAYTECH</h3>
+                    </div>
+                </div>
+                
+                <!-- Corps -->
+                <div class="card-body p-5 text-center bg-light">
+                    
+                    <!-- Animation de chargement -->
+                    <div class="mb-4">
+                        <div class="spinner-border text-primary" role="status" style="width: 80px; height: 80px; animation: spin 1s linear infinite;">
+                            <span class="visually-hidden">Traitement...</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Texte de redirection -->
+                    <h4 class="fw-bold text-dark mb-3">Redirection en cours...</h4>
+                    <p class="text-muted mb-4">
+                        Vous allez être redirigé vers la plateforme sécurisée Paytech<br>
+                        <small>Veuillez ne pas fermer cette page</small>
+                    </p>
+                    
+                    <!-- Détails de la transaction -->
+                    <div class="bg-white rounded-3 p-4 mb-4 text-start">
+                        <h6 class="text-primary fw-bold mb-3">📋 Détails du paiement</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Montant:</span>
+                            <span class="fw-bold">{{ facture.montant }} FCFA</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Facture:</span>
+                            <span class="fw-bold">#{{ facture.id }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Patient:</span>
+                            <span class="fw-bold">{{ facture.consultation.patient.utilisateur.get_full_name }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Référence:</span>
+                            <span class="fw-bold">{{ reference }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Modes de paiement acceptés -->
+                    <div class="mb-4">
+                        <p class="text-muted small mb-3">Méthodes de paiement disponibles:</p>
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <div class="bg-white rounded-2 p-2 text-center">
+                                    <i class="fas fa-mobile-alt fa-lg text-warning"></i>
+                                    <small class="d-block mt-1">Orange Money</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="bg-white rounded-2 p-2 text-center">
+                                    <i class="fas fa-wallet fa-lg text-success"></i>
+                                    <small class="d-block mt-1">Wave</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="bg-white rounded-2 p-2 text-center">
+                                    <i class="fas fa-credit-card fa-lg text-primary"></i>
+                                    <small class="d-block mt-1">Carte</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Boutons de confirmation -->
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'factures:liste_factures' %}" class="btn btn-light rounded-pill flex-grow-1">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                        <a href="{% url 'factures:confirmation_paytech' facture_id=facture.id %}" class="btn btn-primary rounded-pill flex-grow-1">
+                            <i class="fas fa-check me-2"></i>Confirmer
+                        </a>
+                    </div>
+                    
+                    <!-- Info de sécurité -->
+                    <div class="alert alert-info mt-4 rounded-3 border-0" role="alert">
+                        <small>
+                            <i class="fas fa-shield-alt"></i>
+                            Paiement sécurisé SSL 256-bit. Vos informations sont protégées.
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Redirection automatique -->
+            <div class="text-center mt-4">
+                <small class="text-white">
+                    Redirection automatique dans <span id="countdown">5</span> secondes...
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes slideIn {
+        from {
+            transform: translateY(50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    
+    .shadow-xl {
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3) !important;
+    }
+</style>
+
+<script>
+    // Redirection automatique après 5 secondes
+    let countdown = 5;
+    const countdownEl = document.getElementById('countdown');
+    
+    const interval = setInterval(() => {
+        countdown--;
+        if (countdownEl) countdownEl.textContent = countdown;
+        
+        if (countdown <= 0) {
+            clearInterval(interval);
+            window.location.href = "{% url 'factures:confirmation_paytech' facture_id=facture.id %}";
+        }
+    }, 1000);
+</script>
+
+{% endblock %}

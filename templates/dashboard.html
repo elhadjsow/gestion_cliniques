@@ -1,0 +1,1312 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord • Clinique+{% endblock %}
+
+{% block page_icon %}<i class="fas fa-chart-network me-2"></i>{% endblock %}
+{% block page_title_full %}Tableau de bord intelligent{% endblock %}
+{% block page_subtitle %}Surveillance en temps réel de votre activité médicale{% endblock %}
+
+{% block breadcrumb %}{% endblock %}
+
+{% block content %}
+<!-- En-tête avec métriques en direct -->
+<div class="dashboard-header glass-card rounded-4 shadow-soft mb-5" data-aos="fade-up">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center">
+                <div class="status-indicator me-3">
+                    <div class="pulse-circle"></div>
+                    <span class="status-text">En ligne</span>
+                </div>
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Bonjour, Dr. {{ user.first_name|default:"Cher collègue" }}</h1>
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-clock me-1"></i>
+                        <span id="live-clock">{% now "H:i" %}</span> • 
+                        <span class="text-success">{{ rdv_aujourdhui|default:"0" }} RDV</span> programmés aujourd'hui
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <div class="d-flex justify-content-lg-end gap-2">
+                <button class="btn btn-glass btn-sm rounded-pill px-3">
+                    <i class="fas fa-sync-alt me-1"></i>Actualiser
+                </button>
+                <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#quickReportModal">
+                    <i class="fas fa-file-export me-1"></i>Exporter
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Grille de métriques animées -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="metric-card metric-card-primary glass-card rounded-4 shadow-soft h-100">
+            <div class="metric-header">
+                <div class="metric-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="metric-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+{{ patients_evolution|default:"12.5" }}%</span>
+                </div>
+            </div>
+            <div class="metric-body">
+                <div class="counter-wrapper">
+                    <h3 class="counter-value display-4 fw-bold mb-2" data-target="{{ nb_patients|default:"142" }}">0</h3>
+                    <p class="text-muted mb-0">Patients actifs</p>
+                </div>
+                <div class="metric-details">
+                    <div class="metric-detail-item">
+                        <i class="fas fa-user-plus text-success me-1"></i>
+                        <span>{{ patients_ajoutes_ce_mois|default:"15" }} nouveaux</span>
+                    </div>
+                    <div class="metric-detail-item">
+                        <i class="fas fa-calendar-check text-info me-1"></i>
+                        <span>{{ rdv_aujourdhui|default:"8" }} RDV aujourd'hui</span>
+                    </div>
+                </div>
+            </div>
+            <div class="metric-footer">
+                <div class="progress">
+                    <div class="progress-bar progress-bar-animated" style="width: 75%;"></div>
+                </div>
+                <a href="/patients/" class="metric-action-link">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>Voir tous les patients</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="metric-card metric-card-success glass-card rounded-4 shadow-soft h-100">
+            <div class="metric-header">
+                <div class="metric-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="metric-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+{{ rdv_evolution|default:"8.2" }}%</span>
+                </div>
+            </div>
+            <div class="metric-body">
+                <div class="counter-wrapper">
+                    <h3 class="counter-value display-4 fw-bold mb-2" data-target="{{ nb_rdv|default:"28" }}">0</h3>
+                    <p class="text-muted mb-0">Rendez-vous cette semaine</p>
+                </div>
+                <div class="metric-details">
+                    <div class="metric-detail-item">
+                        <i class="fas fa-check-circle text-success me-1"></i>
+                        <span>{{ rdv_confirme|default:"20" }} confirmés</span>
+                    </div>
+                    <div class="metric-detail-item">
+                        <i class="fas fa-clock text-warning me-1"></i>
+                        <span>{{ rdv_en_attente|default:"5" }} en attente</span>
+                    </div>
+                </div>
+            </div>
+            <div class="metric-footer">
+                <div class="progress">
+                    <div class="progress-bar progress-bar-animated" style="width: 85%;"></div>
+                </div>
+                <a href="/rendezvous/" class="metric-action-link">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>Gérer l'agenda</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+        <div class="metric-card metric-card-warning glass-card rounded-4 shadow-soft h-100">
+            <div class="metric-header">
+                <div class="metric-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <div class="metric-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+{{ consultations_evolution|default:"5.7" }}%</span>
+                </div>
+            </div>
+            <div class="metric-body">
+                <div class="counter-wrapper">
+                    <h3 class="counter-value display-4 fw-bold mb-2" data-target="{{ nb_consultations|default:"42" }}">0</h3>
+                    <p class="text-muted mb-0">Consultations ce mois</p>
+                </div>
+                <div class="metric-details">
+                    <div class="metric-detail-item">
+                        <i class="fas fa-file-medical text-info me-1"></i>
+                        <span>Moyenne: {{ moyenne_consultations_jour|default:"3" }}/jour</span>
+                    </div>
+                    <div class="metric-detail-item">
+                        <i class="fas fa-user-md text-primary me-1"></i>
+                        <span>{{ consultations_en_cours|default:"2" }} en cours</span>
+                    </div>
+                </div>
+            </div>
+            <div class="metric-footer">
+                <div class="progress">
+                    <div class="progress-bar progress-bar-animated" style="width: 65%;"></div>
+                </div>
+                <a href="/consultations/" class="metric-action-link">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>Voir consultations</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+        <div class="metric-card metric-card-danger glass-card rounded-4 shadow-soft h-100">
+            <div class="metric-header">
+                <div class="metric-icon">
+                    <i class="fas fa-euro-sign"></i>
+                </div>
+                <div class="metric-trend trend-up">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+{{ factures_evolution|default:"15.3" }}%</span>
+                </div>
+            </div>
+            <div class="metric-body">
+                <div class="counter-wrapper">
+                    <h3 class="counter-value display-4 fw-bold mb-2" data-target="{{ total_factures_mois|default:"8420" }}">0</h3>
+                    <p class="text-muted mb-0">Chiffre d'affaires</p>
+                </div>
+                <div class="metric-details">
+                    <div class="metric-detail-item">
+                        <i class="fas fa-credit-card text-success me-1"></i>
+                        <span>{{ taux_paiement_factures|default:"85" }}% payé</span>
+                    </div>
+                    <div class="metric-detail-item">
+                        <i class="fas fa-clock text-warning me-1"></i>
+                        <span>{{ factures_attente|length|default:"3" }} en attente</span>
+                    </div>
+                </div>
+            </div>
+            <div class="metric-footer">
+                <div class="progress">
+                    <div class="progress-bar progress-bar-animated" style="width: 94%;"></div>
+                </div>
+                <a href="/factures/" class="metric-action-link">
+                    <i class="fas fa-arrow-right"></i>
+                    <span>Gérer factures</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section principale avec graphique et agenda -->
+<div class="row g-4 mb-5">
+    <!-- Graphique principal avec filtres interactifs -->
+    <div class="col-xl-8" data-aos="fade-right">
+        <div class="card glass-card border-0 shadow-soft rounded-4 overflow-hidden h-100">
+            <div class="card-header glass-header border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">Analytique de performance</h2>
+                        <p class="text-muted mb-0">Suivi en temps réel de votre activité</p>
+                    </div>
+                    <div class="chart-controls">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-primary active" data-period="year">
+                                Année
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" data-period="6months">
+                                6 mois
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" data-period="3months">
+                                3 mois
+                            </button>
+                            <button type="button" class="btn btn-outline-primary" data-period="month">
+                                Mois
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="chart-container" style="position: relative; height: 320px;">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+                <div class="chart-legends mt-4">
+                    <div class="row g-3">
+                        <div class="col-auto">
+                            <div class="legend-item">
+                                <span class="legend-color bg-primary"></span>
+                                <span class="legend-label">Patients</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="legend-item">
+                                <span class="legend-color bg-success"></span>
+                                <span class="legend-label">RDV</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="legend-item">
+                                <span class="legend-color bg-warning"></span>
+                                <span class="legend-label">Consultations</span>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <div class="legend-item">
+                                <span class="legend-color bg-danger"></span>
+                                <span class="legend-label">Factures (k€)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline des RDV du jour -->
+    <div class="col-xl-4" data-aos="fade-left">
+        <div class="card glass-card border-0 shadow-soft rounded-4 overflow-hidden h-100">
+            <div class="card-header glass-header border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">Agenda du jour</h2>
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-calendar-day me-1"></i>
+                            {% now "l d F Y" %}
+                        </p>
+                    </div>
+                    <div class="schedule-badge">
+                        <span class="badge bg-primary rounded-pill pulse">{{ rdv_aujourdhui_list|length|default:"0" }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="timeline-wrapper">
+                    {% for rdv in rdv_aujourdhui_list %}
+                    <div class="timeline-item {% if rdv.statut == 'confirmé' %}timeline-item-confirmed{% elif rdv.statut == 'annulé' %}timeline-item-cancelled{% else %}timeline-item-pending{% endif %}">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ rdv.patient.utilisateur.get_full_name }}</h6>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user-md me-1"></i>Dr. {{ rdv.medecin.last_name }}
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="time-badge">{{ rdv.date|date:"H:i" }}</span>
+                                        <small class="text-muted d-block">{{ rdv.duree|default:"30" }} min</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% if rdv.motif %}
+                            <div class="timeline-body">
+                                <p class="text-muted small mb-0">{{ rdv.motif|truncatechars:50 }}</p>
+                            </div>
+                            {% endif %}
+                            <div class="timeline-footer">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="status-badge badge bg-{% if rdv.statut == 'confirmé' %}success{% elif rdv.statut == 'annulé' %}danger{% else %}warning{% endif %}">
+                                        {{ rdv.statut }}
+                                    </span>
+                                    <div class="timeline-actions">
+                                        <a href="{% url 'rendezvous:detail' rdv.id %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state text-center py-5">
+                        <div class="empty-state-icon mb-3">
+                            <i class="fas fa-calendar-check fa-3x text-muted opacity-25"></i>
+                        </div>
+                        <h6 class="fw-semibold text-muted">Aucun rendez-vous</h6>
+                        <p class="text-muted small mb-3">Profitez de cette journée pour vous organiser</p>
+                        <a href="/rendezvous/ajouter/" class="btn btn-primary btn-sm rounded-pill">
+                            <i class="fas fa-calendar-plus me-1"></i>Planifier un RDV
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer glass-footer border-top py-3 text-center">
+                <a href="/rendezvous/" class="btn btn-glass btn-sm rounded-pill px-4">
+                    <i class="fas fa-calendar-alt me-2"></i>Voir agenda complet
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section alertes et notifications -->
+<div class="row g-4">
+    <!-- Alertes urgentes -->
+    <div class="col-xl-6" data-aos="fade-up">
+        <div class="card glass-card border-0 shadow-soft rounded-4 overflow-hidden h-100">
+            <div class="card-header glass-header border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="h5 fw-bold mb-1">
+                            <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                            Alertes urgentes
+                        </h2>
+                        <p class="text-muted mb-0">Actions immédiates requises</p>
+                    </div>
+                    <div class="alert-counter">
+                        <span class="badge bg-warning rounded-pill pulse">{{ factures_attente|length|add:medicaments_faible_stock|length }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="alert-list">
+                    <!-- Alertes factures -->
+                    {% if factures_attente %}
+                    <div class="alert-section border-bottom">
+                        <div class="alert-section-header p-4">
+                            <div class="d-flex align-items-center">
+                                <div class="alert-icon alert-icon-warning me-3">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Factures impayées</h6>
+                                    <p class="text-muted small mb-0">{{ factures_attente|length }} facture(s) en attente</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert-items">
+                            {% for facture in factures_attente|slice:":3" %}
+                            <div class="alert-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="fw-medium">{{ facture.consultation.patient.utilisateur.get_full_name }}</span>
+                                        <small class="text-muted d-block">#{{ facture.id }} • {{ facture.date_emission|date:"d/m/Y" }}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="fw-bold text-warning">{{ facture.montant }} €</span>
+                                        <a href="{% url 'factures:payer_facture' facture.id %}" class="btn btn-sm btn-outline-warning rounded-pill mt-1">
+                                            Payer
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Alertes stock -->
+                    {% if medicaments_faible_stock %}
+                    <div class="alert-section">
+                        <div class="alert-section-header p-4">
+                            <div class="d-flex align-items-center">
+                                <div class="alert-icon alert-icon-danger me-3">
+                                    <i class="fas fa-pills"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Stock critique</h6>
+                                    <p class="text-muted small mb-0">{{ medicaments_faible_stock|length }} médicament(s) à réapprovisionner</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert-items">
+                            {% for medicament in medicaments_faible_stock|slice:":3" %}
+                            <div class="alert-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="fw-medium">{{ medicament.nom }}</span>
+                                        <small class="text-muted d-block">
+                                            {{ medicament.dci|default:"Sans DCI" }} • 
+                                            Stock restant: <span class="text-danger fw-bold">{{ medicament.stock }}</span>
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="stock-progress mb-2">
+                                            <div class="progress" style="height: 6px;">
+                                                {% with seuil=medicament.seuil_alerte|default:10 %}
+                                                    {% widthratio medicament.stock seuil 100 as pourcentage %}
+                                                    <div class="progress-bar bg-danger" style="width: {{ pourcentage|floatformat:0 }}%;"></div>
+                                                {% endwith %}
+                                            </div>
+                                        </div>
+                                        <a href="{% url 'pharmacie:ajuster_stock' medicament.id %}" class="btn btn-sm btn-outline-danger rounded-pill">
+                                            Réappro
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if not factures_attente and not medicaments_faible_stock %}
+                    <div class="alert-empty text-center py-5">
+                        <div class="mb-3">
+                            <i class="fas fa-check-circle fa-3x text-success opacity-50"></i>
+                        </div>
+                        <h6 class="fw-semibold text-success">Tout est sous contrôle !</h6>
+                        <p class="text-muted small mb-0">Aucune alerte urgente pour le moment</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques rapides et actions -->
+    <div class="col-xl-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="card glass-card border-0 shadow-soft rounded-4 overflow-hidden h-100">
+            <div class="card-header glass-header border-bottom">
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="fas fa-tachometer-alt me-2 text-primary"></i>
+                    Performance & Actions
+                </h2>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <!-- Indicateurs de performance -->
+                    <div class="col-md-6">
+                        <div class="performance-card">
+                            <div class="performance-icon bg-primary bg-opacity-10">
+                                <i class="fas fa-clock text-primary"></i>
+                            </div>
+                            <div class="performance-content">
+                                <h4 class="h3 fw-bold mb-1">94%</h4>
+                                <p class="text-muted small mb-0">Taux de ponctualité</p>
+                                <small class="text-success">
+                                    <i class="fas fa-arrow-up me-1"></i>+2% vs mois dernier
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="performance-card">
+                            <div class="performance-icon bg-success bg-opacity-10">
+                                <i class="fas fa-smile text-success"></i>
+                            </div>
+                            <div class="performance-content">
+                                <h4 class="h3 fw-bold mb-1">4.8/5</h4>
+                                <p class="text-muted small mb-0">Satisfaction patients</p>
+                                <small class="text-success">
+                                    <i class="fas fa-arrow-up me-1"></i>+0.3 vs mois dernier
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions rapides -->
+                    <div class="col-12">
+                        <div class="quick-actions-header">
+                            <h6 class="fw-semibold text-muted mb-3">Actions rapides</h6>
+                        </div>
+                        <div class="quick-actions-grid">
+                            <a href="/patients/ajouter/" class="quick-action-card">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <span class="quick-action-label">Nouveau patient</span>
+                            </a>
+                            <a href="/rendezvous/ajouter/" class="quick-action-card">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </div>
+                                <span class="quick-action-label">Nouveau RDV</span>
+                            </a>
+                            <a href="/consultations/ajouter/" class="quick-action-card">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-file-medical"></i>
+                                </div>
+                                <span class="quick-action-label">Consultation</span>
+                            </a>
+                            <a href="/factures/ajouter/" class="quick-action-card">
+                                <div class="quick-action-icon">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </div>
+                                <span class="quick-action-label">Facture</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Horloge en direct
+    function updateLiveClock() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('fr-FR', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+        document.getElementById('live-clock').textContent = timeString;
+    }
+    
+    updateLiveClock();
+    setInterval(updateLiveClock, 60000);
+    
+    // Animation des compteurs
+    function animateCounter(element) {
+        const target = parseInt(element.getAttribute('data-target'));
+        const increment = target / 50;
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            element.textContent = Math.floor(current).toLocaleString('fr-FR');
+            
+            if (current >= target) {
+                element.textContent = target.toLocaleString('fr-FR');
+                clearInterval(timer);
+                
+                // Ajouter animation de succès
+                element.classList.add('counter-complete');
+                setTimeout(() => {
+                    element.classList.remove('counter-complete');
+                }, 1000);
+            }
+        }, 30);
+    }
+    
+    // Observer pour les compteurs
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counter = entry.target.querySelector('.counter-value');
+                if (counter) animateCounter(counter);
+                counterObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    document.querySelectorAll('.metric-card').forEach(card => {
+        counterObserver.observe(card);
+    });
+    
+    // Graphique analytique
+    const ctx = document.getElementById('analyticsChart').getContext('2d');
+    const patientsData = JSON.parse(document.getElementById('patients_monthly').textContent);
+    const rdvData = JSON.parse(document.getElementById('rdv_monthly').textContent);
+    const consultationsData = JSON.parse(document.getElementById('consultations_monthly').textContent);
+    const facturesData = JSON.parse(document.getElementById('factures_monthly').textContent);
+    const monthsLabels = JSON.parse(document.getElementById('months_labels').textContent);
+    
+    globalThis.analyticsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: monthsLabels.slice(-12), // 12 derniers mois
+            datasets: [
+                {
+                    label: 'Patients',
+                    data: patientsData.slice(-12),
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: 'RDV',
+                    data: rdvData.slice(-12),
+                    borderColor: 'rgba(74, 222, 128, 1)',
+                    backgroundColor: 'rgba(74, 222, 128, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: 'Consultations',
+                    data: consultationsData.slice(-12),
+                    borderColor: 'rgba(251, 191, 36, 1)',
+                    backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: 'Factures (k€)',
+                    data: facturesData.map(x => x / 1000).slice(-12),
+                    borderColor: 'rgba(248, 113, 113, 1)',
+                    backgroundColor: 'rgba(248, 113, 113, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    titleFont: { size: 14, family: 'Inter' },
+                    bodyFont: { size: 13, family: 'Inter' },
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) {
+                                label += ': ';
+                            }
+                            if (context.parsed.y !== null) {
+                                if (context.dataset.label === 'Factures (k€)') {
+                                    label += context.parsed.y.toFixed(1) + 'k €';
+                                } else {
+                                    label += context.parsed.y.toLocaleString('fr-FR');
+                                }
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false,
+                        drawBorder: false
+                    },
+                    ticks: {
+                        color: '#6c757d',
+                        font: {
+                            family: 'Inter'
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        color: '#6c757d',
+                        font: {
+                            family: 'Inter'
+                        },
+                        callback: function(value) {
+                            return value.toLocaleString('fr-FR');
+                        }
+                    }
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            animations: {
+                tension: {
+                    duration: 1500,
+                    easing: 'easeOutQuart'
+                },
+                colors: {
+                    duration: 1000,
+                    easing: 'easeInOutQuart'
+                }
+            }
+        }
+    });
+    
+    // Contrôles du graphique
+    document.querySelectorAll('.chart-controls button').forEach(button => {
+        button.addEventListener('click', function() {
+            // Mettre à jour les boutons actifs
+            document.querySelectorAll('.chart-controls button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            this.classList.add('active');
+            
+            // Simuler changement de période
+            const period = this.dataset.period;
+            const chart = globalThis.analyticsChart;
+            
+            // Animation de transition
+            chart.data.datasets.forEach(dataset => {
+                dataset.borderWidth = 2;
+            });
+            
+            setTimeout(() => {
+                chart.data.datasets.forEach(dataset => {
+                    dataset.borderWidth = 3;
+                });
+                chart.update();
+            }, 300);
+            
+            console.log('Changement de période:', period);
+        });
+    });
+    
+    // Mise à jour en temps réel
+    function updateLiveData() {
+        // Simulation de mise à jour
+        const counters = document.querySelectorAll('.counter-value');
+        counters.forEach(counter => {
+            const current = parseInt(counter.textContent.replace(/\s/g, ''));
+            const randomIncrement = Math.floor(Math.random() * 5);
+            const newValue = current + randomIncrement;
+            counter.setAttribute('data-target', newValue);
+            
+            // Animation de mise à jour
+            counter.classList.add('counter-update');
+            setTimeout(() => {
+                counter.classList.remove('counter-update');
+            }, 300);
+        });
+    }
+    
+    // Mettre à jour toutes les 30 secondes
+    setInterval(updateLiveData, 30000);
+    
+    // Effets de survol
+    document.querySelectorAll('.metric-card, .quick-action-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+    
+    // Animation des alertes
+    function pulseAlerts() {
+        const alertBadges = document.querySelectorAll('.badge.pulse');
+        alertBadges.forEach(badge => {
+            badge.style.animation = 'none';
+            setTimeout(() => {
+                badge.style.animation = 'badge-pulse 2s infinite';
+            }, 10);
+        });
+    }
+    
+    setInterval(pulseAlerts, 5000);
+});
+</script>
+
+<style>
+/* Variables spécifiques au dashboard */
+.dashboard-header {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95));
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pulse-circle {
+    width: 10px;
+    height: 10px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.status-text {
+    font-size: 0.875rem;
+    color: #4ade80;
+    font-weight: 500;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 10px rgba(74, 222, 128, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0);
+    }
+}
+
+/* Cartes de métriques */
+.metric-card {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.metric-card-primary {
+    border-top: 4px solid #667eea;
+}
+
+.metric-card-success {
+    border-top: 4px solid #4ade80;
+}
+
+.metric-card-warning {
+    border-top: 4px solid #fbbf24;
+}
+
+.metric-card-danger {
+    border-top: 4px solid #f87171;
+}
+
+.metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 1.5rem 0;
+}
+
+.metric-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: #667eea;
+}
+
+.metric-card-success .metric-icon {
+    background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), rgba(34, 197, 94, 0.1));
+    color: #4ade80;
+}
+
+.metric-card-warning .metric-icon {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+    color: #fbbf24;
+}
+
+.metric-card-danger .metric-icon {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.1), rgba(239, 68, 68, 0.1));
+    color: #f87171;
+}
+
+.metric-trend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.trend-up {
+    color: #4ade80;
+}
+
+.trend-down {
+    color: #f87171;
+}
+
+.metric-body {
+    padding: 1rem 1.5rem;
+}
+
+.counter-value {
+    position: relative;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.counter-complete {
+    animation: counter-celebration 1s ease;
+}
+
+@keyframes counter-celebration {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.counter-update {
+    animation: counter-update 0.3s ease;
+}
+
+@keyframes counter-update {
+    0% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.metric-details {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.metric-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.metric-footer {
+    padding: 1rem 1.5rem;
+    background: rgba(0, 0, 0, 0.02);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.metric-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.metric-action-link:hover {
+    gap: 10px;
+    color: #5569d1;
+}
+
+/* Timeline */
+.timeline-wrapper {
+    position: relative;
+    padding: 1rem 0;
+}
+
+.timeline-wrapper::before {
+    content: '';
+    position: absolute;
+    left: 30px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, rgba(102, 126, 234, 0.1), rgba(74, 222, 128, 0.1));
+}
+
+.timeline-item {
+    position: relative;
+    padding: 1.25rem 1.5rem 1.25rem 4rem;
+    transition: all 0.3s ease;
+}
+
+.timeline-item:hover {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.timeline-marker {
+    position: absolute;
+    left: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #e5e7eb;
+    z-index: 1;
+    transition: all 0.3s ease;
+}
+
+.timeline-item-confirmed .timeline-marker {
+    border-color: #4ade80;
+    background: #4ade80;
+    box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.1);
+}
+
+.timeline-item-pending .timeline-marker {
+    border-color: #fbbf24;
+    background: #fbbf24;
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.1);
+}
+
+.timeline-item-cancelled .timeline-marker {
+    border-color: #f87171;
+    background: #f87171;
+    box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.1);
+}
+
+.time-badge {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    color: #667eea;
+    padding: 0.375rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: inline-block;
+}
+
+.status-badge {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+}
+
+.timeline-actions {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.timeline-item:hover .timeline-actions {
+    opacity: 1;
+}
+
+/* Alertes */
+.alert-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.alert-icon-warning {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(245, 158, 11, 0.1));
+    color: #fbbf24;
+}
+
+.alert-icon-danger {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.1), rgba(239, 68, 68, 0.1));
+    color: #f87171;
+}
+
+.alert-items {
+    padding: 0 1.5rem 1.5rem;
+}
+
+.alert-item {
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.alert-item:hover {
+    background: rgba(0, 0, 0, 0.04);
+    transform: translateX(4px);
+}
+
+.stock-progress {
+    width: 100px;
+}
+
+/* Performance cards */
+.performance-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.performance-card:hover {
+    transform: translateY(-3px);
+    background: white;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+}
+
+.performance-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.performance-content h4 {
+    font-size: 2rem;
+}
+
+/* Actions rapides */
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+}
+
+.quick-action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    text-decoration: none;
+    color: #374151;
+    transition: all 0.3s ease;
+}
+
+.quick-action-card:hover {
+    transform: translateY(-5px);
+    background: white;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    color: #667eea;
+}
+
+.quick-action-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: #667eea;
+    margin-bottom: 0.75rem;
+}
+
+.quick-action-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* Contrôles du graphique */
+.chart-controls .btn-group {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.chart-controls .btn {
+    border-color: rgba(102, 126, 234, 0.2);
+    color: #667eea;
+    padding: 0.375rem 1rem;
+}
+
+.chart-controls .btn:hover {
+    background: rgba(102, 126, 234, 0.1);
+    border-color: rgba(102, 126, 234, 0.3);
+}
+
+.chart-controls .btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: #667eea;
+}
+
+/* Légendes */
+.chart-legends {
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.02);
+    border-radius: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.legend-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+/* État vide */
+.empty-state {
+    padding: 3rem 1rem;
+}
+
+.empty-state-icon {
+    opacity: 0.5;
+}
+
+/* Animations d'entrée */
+[data-aos] {
+    opacity: 0;
+    transition-property: transform, opacity;
+}
+
+[data-aos].aos-animate {
+    opacity: 1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .metric-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+    
+    .timeline-wrapper::before {
+        left: 20px;
+    }
+    
+    .timeline-item {
+        padding-left: 3rem;
+    }
+    
+    .timeline-marker {
+        left: 12px;
+    }
+    
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

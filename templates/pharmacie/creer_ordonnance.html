@@ -1,0 +1,663 @@
+{% extends "base.html" %}
+{% block title %}Créer une ordonnance{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête avec informations patient -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard' %}" class="text-decoration-none">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'consultations:liste_consultations' %}" class="text-decoration-none">Consultations</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'consultations:detail_consultation' consultation.id %}" class="text-decoration-none">Consultation #{{ consultation.id }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Nouvelle ordonnance</li>
+                </ol>
+            </nav>
+            <h1 class="h2 fw-bold text-primary mb-2">Créer une ordonnance</h1>
+            <p class="text-muted mb-0">Pour la consultation n°{{ consultation.id }} - {{ consultation.patient.utilisateur.get_full_name }}</p>
+        </div>
+        <div class="bg-primary bg-opacity-10 rounded-circle p-3">
+            <i class="fas fa-prescription fa-2x text-primary"></i>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulaire principal -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-white py-4 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-file-prescription text-primary"></i>
+                        </div>
+                        <div>
+                            <h2 class="h5 fw-semibold mb-1">Prescription médicale</h2>
+                            <p class="text-muted mb-0">Sélectionnez les médicaments et définissez les posologies</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <!-- Informations patient -->
+                    <div class="card bg-light border-0 rounded-3 p-4 mb-5">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="fw-semibold text-primary mb-3">
+                                    <i class="fas fa-user-injured me-2"></i>
+                                    Informations patient
+                                </h6>
+                                <div class="mb-3">
+                                    <span class="text-muted small d-block">Patient</span>
+                                    <span class="fw-semibold">{{ consultation.patient.utilisateur.get_full_name }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="text-muted small d-block">Date de naissance</span>
+                                    <span class="fw-semibold">
+                                        {% if consultation.patient.date_naissance %}
+                                            {{ consultation.patient.date_naissance|date:"d/m/Y" }}
+                                            ({{ consultation.patient.date_naissance|timesince }})
+                                        {% else %}
+                                            Non renseignée
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-semibold text-primary mb-3">
+                                    <i class="fas fa-stethoscope me-2"></i>
+                                    Consultation
+                                </h6>
+                                <div class="mb-3">
+                                    <span class="text-muted small d-block">Date</span>
+                                    <span class="fw-semibold">{{ consultation.date|date:"d/m/Y à H:i" }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="text-muted small d-block">Médecin prescripteur</span>
+                                    <span class="fw-semibold">Dr. {{ consultation.medecin.get_full_name }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" class="needs-validation" novalidate id="ordonnanceForm">
+                        {% csrf_token %}
+                        
+                        <!-- Section : Sélection des médicaments -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-pills me-2"></i>
+                                Médicaments à prescrire
+                                <span class="badge bg-primary rounded-pill ms-2" id="selectedCount">0 sélectionné(s)</span>
+                            </h4>
+                            
+                            <!-- Barre de recherche médicaments -->
+                            <div class="mb-4">
+                                <div class="input-group input-group-lg rounded-pill">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-search text-primary"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0 rounded-end-pill" 
+                                           placeholder="Rechercher un médicament..." id="searchMedicaments">
+                                </div>
+                            </div>
+                            
+                            <!-- Liste des médicaments -->
+                            <div id="medicamentsList">
+                                {% for medicament in medicaments %}
+                                <div class="card border mb-3 medicament-card" 
+                                     data-name="{{ medicament.nom|lower }}"
+                                     data-stock="{{ medicament.stock }}"
+                                     data-dci="{{ medicament.dci|default:''|lower }}">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex align-items-start">
+                                            <!-- Checkbox de sélection -->
+                                            <div class="me-3 pt-1">
+                                                <div class="form-check">
+                                                    <input type="checkbox" 
+                                                           class="form-check-input medicament-checkbox" 
+                                                           name="medicaments" 
+                                                           value="{{ medicament.id }}" 
+                                                           id="med_{{ medicament.id }}"
+                                                           data-medid="{{ medicament.id }}">
+                                                    <label class="form-check-label" for="med_{{ medicament.id }}"></label>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Informations médicament -->
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <div>
+                                                        <h5 class="fw-bold mb-1 text-primary">{{ medicament.nom }}</h5>
+                                                        {% if medicament.dci %}
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-flask me-1"></i>
+                                                            {{ medicament.dci }}
+                                                        </small>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="text-end">
+                                                        <span class="badge bg-{% if medicament.stock > 10 %}success{% elif medicament.stock > 0 %}warning{% else %}danger{% endif %} rounded-pill">
+                                                            Stock : {{ medicament.stock }}
+                                                        </span>
+                                                        <div class="mt-1">
+                                                            <small class="text-muted">{{ medicament.prix_unitaire }} €/unité</small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <!-- Détails médicament -->
+                                                <div class="row mb-3">
+                                                    <div class="col-md-6">
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-capsules me-1"></i>
+                                                            {{ medicament.get_forme_display|default:"Forme non spécifiée" }}
+                                                            {% if medicament.dosage %}
+                                                            • {{ medicament.dosage }}
+                                                            {% endif %}
+                                                        </small>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-industry me-1"></i>
+                                                            {{ medicament.laboratoire|default:"Laboratoire non spécifié" }}
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                
+                                                <!-- Champs de prescription (masqués par défaut) -->
+                                                <div class="prescription-fields" style="display: none;">
+                                                    <div class="card bg-light border-0 rounded-3 p-3">
+                                                        <div class="row g-3">
+                                                            <div class="col-md-3">
+                                                                <div class="form-floating">
+                                                                    <input type="number" 
+                                                                           class="form-control prescription-quantite" 
+                                                                           name="quantite_{{ medicament.id }}" 
+                                                                           id="quantite_{{ medicament.id }}"
+                                                                           placeholder="1"
+                                                                           min="1"
+                                                                           max="{{ medicament.stock }}">
+                                                                    <label for="quantite_{{ medicament.id }}">
+                                                                        <i class="fas fa-layer-group me-1"></i>Quantité
+                                                                    </label>
+                                                                    <div class="form-text">
+                                                                        Max: {{ medicament.stock }}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-3">
+                                                                <div class="form-floating">
+                                                                    <select class="form-select prescription-duree" 
+                                                                            name="duree_{{ medicament.id }}"
+                                                                            id="duree_{{ medicament.id }}">
+                                                                        <option value="1">1 jour</option>
+                                                                        <option value="3">3 jours</option>
+                                                                        <option value="5" selected>5 jours</option>
+                                                                        <option value="7">7 jours</option>
+                                                                        <option value="10">10 jours</option>
+                                                                        <option value="14">14 jours</option>
+                                                                        <option value="21">21 jours</option>
+                                                                        <option value="28">28 jours</option>
+                                                                        <option value="30">30 jours</option>
+                                                                        <option value="autre">Autre</option>
+                                                                    </select>
+                                                                    <label for="duree_{{ medicament.id }}">
+                                                                        <i class="fas fa-calendar-alt me-1"></i>Durée
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <div class="form-floating">
+                                                                    <input type="text" 
+                                                                           class="form-control prescription-frequence" 
+                                                                           name="frequence_{{ medicament.id }}"
+                                                                           id="frequence_{{ medicament.id }}"
+                                                                           placeholder="1 comprimé matin et soir"
+                                                                           value="1 comprimé matin et soir">
+                                                                    <label for="frequence_{{ medicament.id }}">
+                                                                        <i class="fas fa-clock me-1"></i>Fréquence
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-12">
+                                                                <div class="form-floating">
+                                                                    <textarea class="form-control prescription-instructions" 
+                                                                              name="instructions_{{ medicament.id }}"
+                                                                              id="instructions_{{ medicament.id }}"
+                                                                              placeholder="Instructions spécifiques..."
+                                                                              style="height: 80px"></textarea>
+                                                                    <label for="instructions_{{ medicament.id }}">
+                                                                        <i class="fas fa-sticky-note me-1"></i>Instructions
+                                                                    </label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="text-center py-5">
+                                    <i class="fas fa-pills fa-3x text-muted opacity-25 mb-3"></i>
+                                    <h5 class="fw-semibold text-muted">Aucun médicament disponible</h5>
+                                    <p class="text-muted">Ajoutez d'abord des médicaments à votre pharmacie.</p>
+                                    <a href="{% url 'pharmacie:ajouter_medicament' %}" class="btn btn-primary rounded-pill">
+                                        <i class="fas fa-plus me-2"></i>Ajouter un médicament
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Section : Informations générales -->
+                        <div class="mb-5">
+                            <h4 class="h6 fw-semibold text-primary mb-4 d-flex align-items-center">
+                                <i class="fas fa-file-medical-alt me-2"></i>
+                                Informations générales
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6 mb-4">
+                                    <div class="form-floating">
+                                        <textarea class="form-control border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                  id="commentaires" 
+                                                  name="commentaires" 
+                                                  placeholder="Commentaires, recommandations..."
+                                                  style="height: 120px"></textarea>
+                                        <label for="commentaires" class="text-muted">
+                                            <i class="fas fa-comment-medical me-2"></i>Commentaires
+                                        </label>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i> Recommandations générales
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <div class="card bg-light border-0 rounded-3 h-100 p-4">
+                                        <h6 class="fw-semibold text-primary mb-3">
+                                            <i class="fas fa-calendar-check me-2"></i>
+                                            Validité
+                                        </h6>
+                                        <div class="form-floating mb-3">
+                                            <select class="form-select border-2 border-primary border-opacity-25 rounded-3 py-3 px-4 focus-shadow" 
+                                                    id="validite" 
+                                                    name="validite">
+                                                <option value="7" selected>7 jours</option>
+                                                <option value="15">15 jours</option>
+                                                <option value="30">30 jours</option>
+                                                <option value="90">3 mois</option>
+                                                <option value="180">6 mois</option>
+                                                <option value="365">1 an</option>
+                                            </select>
+                                            <label for="validite" class="text-muted">
+                                                <i class="fas fa-calendar-times me-2"></i>Validité de l'ordonnance
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="renouvelable" name="renouvelable">
+                                            <label class="form-check-label fw-medium" for="renouvelable">
+                                                <i class="fas fa-redo me-2"></i>Ordonnance renouvelable
+                                            </label>
+                                            <div class="form-text">Le patient peut la faire renouveler</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Résumé de l'ordonnance -->
+                        <div class="card border-0 bg-primary bg-opacity-5 rounded-3 p-4 mb-5" id="resumeOrdonnance" style="display: none;">
+                            <h4 class="h6 fw-semibold text-primary mb-3">
+                                <i class="fas fa-clipboard-list me-2"></i>
+                                Résumé de l'ordonnance
+                            </h4>
+                            <div id="resumeContent">
+                                <!-- Rempli dynamiquement par JavaScript -->
+                            </div>
+                            <div class="mt-3 border-top pt-3">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-semibold">Total estimé :</span>
+                                    <span class="h5 fw-bold text-primary" id="totalEstime">0,00 €</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="d-flex justify-content-between pt-4 border-top">
+                            <a href="{% url 'consultations:detail_consultation' consultation.id %}" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour à la consultation
+                            </a>
+                            <div>
+                                <button type="button" class="btn btn-outline-info rounded-pill px-4 py-2 me-3" onclick="previsualiserOrdonnance()">
+                                    <i class="fas fa-eye me-2"></i>Prévisualiser
+                                </button>
+                                <button type="submit" class="btn btn-primary rounded-pill px-5 py-2 shadow-sm">
+                                    <i class="fas fa-file-prescription me-2"></i>Valider l'ordonnance
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panneau latéral d'aide -->
+        <div class="col-lg-4 mt-4 mt-lg-0">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white py-4">
+                    <h3 class="h5 fw-semibold mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Guide de prescription
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-check-circle me-2"></i>Étapes
+                        </h6>
+                        <ol class="list-unstyled text-muted">
+                            <li class="mb-2">
+                                <span class="badge bg-primary rounded-circle me-2">1</span>
+                                Sélectionnez les médicaments
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-primary rounded-circle me-2">2</span>
+                                Définissez posologies
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-primary rounded-circle me-2">3</span>
+                                Ajoutez instructions
+                            </li>
+                            <li class="mb-2">
+                                <span class="badge bg-primary rounded-circle me-2">4</span>
+                                Validez l'ordonnance
+                            </li>
+                        </ol>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Précautions
+                        </h6>
+                        <div class="alert alert-warning border-0 small">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Vérifiez les interactions médicamenteuses et contre-indications
+                            avant de valider l'ordonnance.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h6 class="fw-semibold text-primary mb-3">
+                            <i class="fas fa-pills me-2"></i>Stocks disponibles
+                        </h6>
+                        <div class="list-group list-group-flush">
+                            {% for medicament in medicaments|slice:":5" %}
+                            <div class="list-group-item border-0 px-0 py-2">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-medium">{{ medicament.nom|truncatechars:20 }}</span>
+                                    <span class="badge bg-{% if medicament.stock > 10 %}success{% elif medicament.stock > 0 %}warning{% else %}danger{% endifequal %} rounded-pill">
+                                        {{ medicament.stock }}
+                                    </span>
+                                </div>
+                                <small class="text-muted">{{ medicament.dci|default:"Sans DCI" }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info border-0 small">
+                        <h6 class="fw-semibold mb-2">
+                            <i class="fas fa-tips me-2"></i>Conseils
+                        </h6>
+                        <ul class="mb-0 ps-3">
+                            <li>Vérifiez le stock avant prescription</li>
+                            <li>Adaptez les doses au poids du patient</li>
+                            <li>Précisez clairement les instructions</li>
+                            <li>Signez électroniquement avant validation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .focus-shadow:focus {
+        border-color: #4dabf7 !important;
+        box-shadow: 0 0 0 0.25rem rgba(77, 171, 247, 0.15) !important;
+        outline: 0;
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .bg-opacity-5 {
+        background-color: rgba(13, 110, 253, 0.05) !important;
+    }
+    
+    .sticky-top {
+        position: -webkit-sticky;
+        position: sticky;
+    }
+    
+    .medicament-card {
+        transition: all 0.3s ease;
+    }
+    
+    .medicament-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .medicament-card.selected {
+        border-color: #0d6efd;
+        background-color: rgba(13, 110, 253, 0.02);
+    }
+    
+    .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    
+    .form-check-input:focus {
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3) !important;
+    }
+    
+    .badge.rounded-circle {
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .list-group-item {
+        background: transparent;
+    }
+</style>
+
+<!-- Scripts pour les interactions -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Recherche de médicaments
+        const searchInput = document.getElementById('searchMedicaments');
+        const medicamentCards = document.querySelectorAll('.medicament-card');
+        
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            medicamentCards.forEach(card => {
+                const name = card.dataset.name;
+                const dci = card.dataset.dci || '';
+                const cardText = name + ' ' + dci;
+                
+                if (cardText.includes(searchTerm)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+        
+        // Gestion de la sélection des médicaments
+        const checkboxes = document.querySelectorAll('.medicament-checkbox');
+        const selectedCount = document.getElementById('selectedCount');
+        const resumeOrdonnance = document.getElementById('resumeOrdonnance');
+        const resumeContent = document.getElementById('resumeContent');
+        const totalEstime = document.getElementById('totalEstime');
+        
+        // Prix des médicaments (stocké dans les data-attributs)
+        const medicamentPrices = {
+            {% for medicament in medicaments %}
+            "{{ medicament.id }}": {{ medicament.prix_unitaire }},
+            {% endfor %}
+        };
+        
+        function updateSelection() {
+            const selected = document.querySelectorAll('.medicament-checkbox:checked');
+            selectedCount.textContent = selected.length + ' sélectionné(s)';
+            
+            // Afficher/masquer les champs de prescription
+            selected.forEach(checkbox => {
+                const card = checkbox.closest('.medicament-card');
+                const fields = card.querySelector('.prescription-fields');
+                card.classList.add('selected');
+                fields.style.display = 'block';
+            });
+            
+            // Masquer les champs non sélectionnés
+            document.querySelectorAll('.medicament-checkbox:not(:checked)').forEach(checkbox => {
+                const card = checkbox.closest('.medicament-card');
+                const fields = card.querySelector('.prescription-fields');
+                card.classList.remove('selected');
+                fields.style.display = 'none';
+            });
+            
+            // Mettre à jour le résumé
+            updateResume();
+        }
+        
+        function updateResume() {
+            const selected = document.querySelectorAll('.medicament-checkbox:checked');
+            
+            if (selected.length === 0) {
+                resumeOrdonnance.style.display = 'none';
+                return;
+            }
+            
+            resumeOrdonnance.style.display = 'block';
+            let html = '';
+            let total = 0;
+            
+            selected.forEach(checkbox => {
+                const medId = checkbox.dataset.medid;
+                const card = checkbox.closest('.medicament-card');
+                const nom = card.querySelector('h5').textContent;
+                const quantiteInput = card.querySelector('.prescription-quantite');
+                const dureeSelect = card.querySelector('.prescription-duree');
+                const frequenceInput = card.querySelector('.prescription-frequence');
+                const instructionsInput = card.querySelector('.prescription-instructions');
+                
+                const quantite = quantiteInput ? parseInt(quantiteInput.value) || 0 : 0;
+                const prixUnitaire = medicamentPrices[medId] || 0;
+                const sousTotal = quantite * prixUnitaire;
+                total += sousTotal;
+                
+                html += `
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <strong class="d-block">${nom}</strong>
+                            <small class="text-muted">
+                                ${quantite} unité(s) • ${prixUnitaire.toFixed(2)} €/unité
+                                ${dureeSelect ? ' • ' + dureeSelect.options[dureeSelect.selectedIndex].text : ''}
+                            </small>
+                        </div>
+                        <strong class="text-primary">${sousTotal.toFixed(2)} €</strong>
+                    </div>
+                `;
+            });
+            
+            resumeContent.innerHTML = html;
+            totalEstime.textContent = total.toFixed(2) + ' €';
+        }
+        
+        // Écouter les changements
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSelection);
+        });
+        
+        // Écouter les changements dans les champs de prescription
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('prescription-quantite') || 
+                e.target.classList.contains('prescription-duree') ||
+                e.target.classList.contains('prescription-frequence') ||
+                e.target.classList.contains('prescription-instructions')) {
+                updateResume();
+            }
+        });
+        
+        // Validation du formulaire
+        const form = document.getElementById('ordonnanceForm');
+        form.addEventListener('submit', function(event) {
+            const selected = document.querySelectorAll('.medicament-checkbox:checked');
+            
+            if (selected.length === 0) {
+                event.preventDefault();
+                alert('Veuillez sélectionner au moins un médicament.');
+                return;
+            }
+            
+            // Vérifier que les quantités sont valides
+            let isValid = true;
+            selected.forEach(checkbox => {
+                const medId = checkbox.dataset.medid;
+                const quantiteInput = document.getElementById('quantite_' + medId);
+                const stock = parseInt(checkbox.closest('.medicament-card').dataset.stock);
+                
+                if (quantiteInput) {
+                    const quantite = parseInt(quantiteInput.value) || 0;
+                    if (quantite < 1) {
+                        isValid = false;
+                        quantiteInput.classList.add('is-invalid');
+                    } else if (quantite > stock) {
+                        isValid = false;
+                        quantiteInput.classList.add('is-invalid');
+                        quantiteInput.nextElementSibling.innerHTML = 
+                            `<i class="fas fa-exclamation-triangle me-1 text-danger"></i> Stock insuffisant (max: ${stock})`;
+                    } else {
+                        quantiteInput.classList.remove('is-invalid');
+                    }
+                }
+            });
+            
+            if (!isValid) {
+                event.preventDefault();
+                event.stopPropagation();
+                alert('Veuillez corriger les erreurs dans les quantités.');
+            }
+        }, false);
+        
+        // Prévisualisation
+        window.previsualiserOrdonnance = function() {
+            alert('Fonctionnalité de prévisualisation en développement...');
+            // Ici, vous pourriez ouvrir un modal avec la prévisualisation
+        };
+    });
+</script>
+
+{% endblock %}

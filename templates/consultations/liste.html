@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+{% block title %}Liste des consultations{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+    <!-- En-tête avec actions -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-5">
+        <div class="mb-3 mb-md-0">
+            <h1 class="h2 fw-bold text-primary mb-2">Consultations</h1>
+            <p class="text-muted mb-0">
+                <i class="fas fa-chart-line me-2"></i>
+                {% if consultations.count > 0 %}
+                    {{ consultations.count }} consultation{{ consultations.count|pluralize }} enregistrée{{ consultations.count|pluralize }}
+                {% else %}
+                    Aucune consultation enregistrée
+                {% endif %}
+            </p>
+        </div>
+        <a href="/consultations/ajouter/" class="btn btn-primary btn-lg rounded-pill px-4 py-2 shadow-sm">
+            <i class="fas fa-plus-circle me-2"></i>Nouvelle consultation
+        </a>
+    </div>
+
+    <!-- Carte de statistiques -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 rounded-3 p-3 me-3">
+                            <i class="fas fa-users text-primary fa-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Patients</h3>
+                            <p class="h4 fw-bold mb-0">
+                                {{ consultations.values_list.patient.distinct.count }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-info bg-opacity-10 rounded-3 p-3 me-3">
+                            <i class="fas fa-user-md text-info fa-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Médecins</h3>
+                            <p class="h4 fw-bold mb-0">
+                                {{ consultations.values_list.medecin.distinct.count }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success bg-opacity-10 rounded-3 p-3 me-3">
+                            <i class="fas fa-calendar-check text-success fa-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Ce mois</h3>
+                            <p class="h4 fw-bold mb-0">
+                                {% now "m" as current_month %}
+                                {{ consultations|dictsortreversed:"date"|slice:":30"|length }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-warning bg-opacity-10 rounded-3 p-3 me-3">
+                            <i class="fas fa-clock text-warning fa-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 fw-semibold text-muted mb-1">Dernière</h3>
+                            <p class="h6 fw-bold mb-0 text-truncate">
+                                {% if consultations.0 %}
+                                    {{ consultations.0.date|date:"d/m/Y" }}
+                                {% else %}
+                                    --
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carte principale du tableau -->
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-white py-4 border-bottom">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+                <div>
+                    <h2 class="h5 fw-semibold mb-1">Toutes les consultations</h2>
+                    <p class="text-muted mb-0">Liste complète des consultations médicales</p>
+                </div>
+                <div class="mt-2 mt-md-0">
+                    <div class="input-group input-group-sm rounded-pill">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0 rounded-end-pill" 
+                               placeholder="Rechercher..." id="searchInput">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="consultationsTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-injured me-2"></i>
+                                    Patient
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-md me-2"></i>
+                                    Médecin
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Date
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-stethoscope me-2"></i>
+                                    Motif
+                                </div>
+                            </th>
+                            <th class="py-3 px-4 border-0 fw-semibold text-muted text-end">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for consultation in consultations %}
+                        <tr class="border-top">
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-user text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">
+                                            {{ consultation.patient.utilisateur.last_name }} {{ consultation.patient.utilisateur.first_name }}
+                                        </h6>
+                                        <small class="text-muted">
+                                            {% if consultation.patient.date_naissance %}
+                                                {{ consultation.patient.date_naissance|timesince }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="fas fa-user-md text-info"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">Dr. {{ consultation.medecin.last_name }}</h6>
+                                        <small class="text-muted">{{ consultation.medecin.first_name }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex flex-column">
+                                    <span class="fw-semibold">{{ consultation.date|date:"d/m/Y" }}</span>
+                                    <small class="text-muted">{{ consultation.date|date:"H:i" }}</small>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-grow-1">
+                                        <span class="fw-medium text-truncate d-inline-block" style="max-width: 250px;">
+                                            {{ consultation.motif|default:"Non spécifié" }}
+                                        </span>
+                                        {% if consultation.diagnostic %}
+                                        <small class="text-muted d-block mt-1 text-truncate" style="max-width: 250px;">
+                                            {{ consultation.diagnostic|truncatechars:60 }}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-end">
+                                <fieldset class="btn-group btn-group-sm">
+                                    <legend class="visually-hidden">Actions pour la consultation</legend>
+                                    <a href="#" class="btn btn-outline-primary rounded-start-pill px-3">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-outline-info px-3">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-outline-danger rounded-end-pill px-3">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </fieldset>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="py-5 text-center">
+                                <div class="py-5">
+                                    <i class="fas fa-clipboard-list fa-3x text-muted opacity-25 mb-3"></i>
+                                    <h5 class="fw-semibold text-muted">Aucune consultation</h5>
+                                    <p class="text-muted">Aucune consultation n'a été enregistrée pour le moment.</p>
+                                    <a href="/consultations/ajouter/" class="btn btn-primary rounded-pill mt-2">
+                                        <i class="fas fa-plus-circle me-2"></i>Créer une consultation
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pied de tableau -->
+        {% if consultations.count > 0 %}
+        <div class="card-footer bg-white py-3 border-top">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                <div class="mb-2 mb-md-0">
+                    <p class="text-muted mb-0">
+                        Affichage de <span class="fw-semibold">{{ consultations.count }}</span> consultation{{ consultations.count|pluralize }}
+                    </p>
+                </div>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item disabled">
+                            <a class="page-link border-0" href="#">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item active">
+                            <a class="page-link border-0 bg-primary" href="#">1</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">2</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">3</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link border-0" href="#">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Styles additionnels -->
+<style>
+    .card {
+        transition: transform 0.2s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    
+    .table tbody tr:hover {
+        background-color: rgba(13, 110, 253, 0.03);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(77, 171, 247, 0.3);
+    }
+    
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+    
+    .rounded-pill {
+        border-radius: 50rem !important;
+    }
+    
+    .border-end-0 {
+        border-right: 0 !important;
+    }
+    
+    .border-start-0 {
+        border-left: 0 !important;
+    }
+    
+    .rounded-end-pill {
+        border-top-right-radius: 50rem !important;
+        border-bottom-right-radius: 50rem !important;
+    }
+    
+    .rounded-start-pill {
+        border-top-left-radius: 50rem !important;
+        border-bottom-left-radius: 50rem !important;
+    }
+</style>
+
+<!-- Script pour la recherche -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+        const tableRows = document.querySelectorAll('#consultationsTable tbody tr');
+        
+        searchInput.addEventListener('keyup', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            tableRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    });
+</script>
+
+{% endblock %}

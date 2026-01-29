@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+{% block title %}Accueil - Clinique+{% endblock %}
+
+{% block page_icon %}<i class="fas fa-heartbeat me-2"></i>{% endblock %}
+{% block page_title_full %}Clinique+{% endblock %}
+{% block page_subtitle %}Votre solution de gestion médicale complète{% endblock %}
+
+{% block breadcrumb %}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section bg-gradient-primary rounded-4 shadow-lg overflow-hidden mb-5">
+    <div class="row align-items-center g-0">
+        <div class="col-lg-6 p-4 p-md-5">
+            <h1 class="display-4 fw-bold text-white mb-3">Bienvenue sur <span class="text-warning">Clinique+</span></h1>
+            <p class="lead text-white-80 mb-4">
+                La plateforme de gestion médicale tout-en-un pour optimiser votre pratique 
+                et offrir les meilleurs soins à vos patients.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="/dashboard/" class="btn btn-light btn-lg rounded-pill px-4 shadow-sm">
+                    <i class="fas fa-chart-line me-2"></i>Tableau de bord
+                </a>
+                <a href="/patients/ajouter/" class="btn btn-outline-light btn-lg rounded-pill px-4">
+                    <i class="fas fa-user-plus me-2"></i>Ajouter un patient
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-6 position-relative d-none d-lg-block">
+            <div class="position-absolute top-50 start-50 translate-middle" style="width: 100%;">
+                <div class="text-center">
+                    <i class="fas fa-heartbeat text-white opacity-25" style="font-size: 15rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Grid -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 hover-lift">
+            <div class="card-body p-4">
+                <div class="bg-primary bg-opacity-10 rounded-circle p-3 mb-3 d-inline-block">
+                    <i class="fas fa-users fa-2x text-primary"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">Gestion des Patients</h3>
+                <p class="text-muted mb-3">
+                    Dossiers médicaux complets, historiques, ordonnances et suivi personnalisé.
+                </p>
+                <a href="/patients/" class="btn btn-outline-primary btn-sm rounded-pill">
+                    Explorer <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 hover-lift">
+            <div class="card-body p-4">
+                <div class="bg-success bg-opacity-10 rounded-circle p-3 mb-3 d-inline-block">
+                    <i class="fas fa-calendar-alt fa-2x text-success"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">Agenda Intelligent</h3>
+                <p class="text-muted mb-3">
+                    Planification, rappels automatiques, gestion des disponibilités et téléconsultations.
+                </p>
+                <a href="/rendezvous/" class="btn btn-outline-success btn-sm rounded-pill">
+                    Explorer <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 hover-lift">
+            <div class="card-body p-4">
+                <div class="bg-info bg-opacity-10 rounded-circle p-3 mb-3 d-inline-block">
+                    <i class="fas fa-file-medical fa-2x text-info"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">Consultations & Factures</h3>
+                <p class="text-muted mb-3">
+                    Comptes-rendus détaillés, prescriptions électroniques et facturation intégrée.
+                </p>
+                <a href="/consultations/" class="btn btn-outline-info btn-sm rounded-pill">
+                    Explorer <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-white py-4 border-bottom">
+                <h2 class="h5 fw-semibold mb-0">
+                    <i class="fas fa-chart-bar me-2 text-primary"></i>
+                    Vue d'ensemble rapide
+                </h2>
+            </div>
+            <div class="card-body p-4">
+                <div class="row row-cols-2 row-cols-md-4 g-4">
+                    <div class="col">
+                        <div class="text-center">
+                            <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                                <i class="fas fa-users fa-lg text-primary"></i>
+                            </div>
+                            <h3 class="h2 fw-bold text-primary mb-1">{{ nb_patients|default:"0" }}</h3>
+                            <p class="text-muted mb-0 small">Patients</p>
+                            <small class="text-success">
+                                <i class="fas fa-arrow-up me-1"></i>+{{ patients_evolution|default:"0" }}%
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="col">
+                        <div class="text-center">
+                            <div class="bg-success bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                                <i class="fas fa-calendar-check fa-lg text-success"></i>
+                            </div>
+                            <h3 class="h2 fw-bold text-success mb-1">{{ nb_rdv|default:"0" }}</h3>
+                            <p class="text-muted mb-0 small">RDV ce mois</p>
+                            <small class="text-info">
+                                {{ rdv_aujourdhui|default:"0" }} aujourd'hui
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="col">
+                        <div class="text-center">
+                            <div class="bg-warning bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                                <i class="fas fa-stethoscope fa-lg text-warning"></i>
+                            </div>
+                            <h3 class="h2 fw-bold text-warning mb-1">{{ nb_consultations|default:"0" }}</h3>
+                            <p class="text-muted mb-0 small">Consultations</p>
+                            <small class="text-warning">
+                                {{ consultations_ce_mois|default:"0" }} ce mois
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="col">
+                        <div class="text-center">
+                            <div class="bg-danger bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                                <i class="fas fa-euro-sign fa-lg text-danger"></i>
+                            </div>
+                            <h3 class="h2 fw-bold text-danger mb-1">{{ total_factures_mois|default:"0"|floatformat:0 }} €</h3>
+                            <p class="text-muted mb-0 small">Chiffre d'affaires</p>
+                            <small class="text-danger">
+                                {{ taux_paiement_factures|default:"0" }}% payé
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+            <div class="card-header bg-white py-4 border-bottom">
+                <h2 class="h5 fw-semibold mb-0">
+                    <i class="fas fa-bolt me-2 text-warning"></i>
+                    Actions rapides
+                </h2>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <a href="/patients/ajouter/" class="card action-card border-0 bg-primary bg-opacity-5 hover-lift text-decoration-none h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary rounded-circle p-3 me-3">
+                                        <i class="fas fa-user-plus fa-lg text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h6 fw-bold mb-1">Nouveau Patient</h4>
+                                        <p class="text-muted small mb-0">Enregistrer un nouveau patient</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <a href="/rendezvous/ajouter/" class="card action-card border-0 bg-success bg-opacity-5 hover-lift text-decoration-none h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-success rounded-circle p-3 me-3">
+                                        <i class="fas fa-calendar-plus fa-lg text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h6 fw-bold mb-1">Nouveau RDV</h4>
+                                        <p class="text-muted small mb-0">Planifier un rendez-vous</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <a href="/consultations/ajouter/" class="card action-card border-0 bg-info bg-opacity-5 hover-lift text-decoration-none h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-info rounded-circle p-3 me-3">
+                                        <i class="fas fa-file-medical fa-lg text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h6 fw-bold mb-1">Nouvelle Consultation</h4>
+                                        <p class="text-muted small mb-0">Créer une consultation</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <a href="/factures/ajouter/" class="card action-card border-0 bg-warning bg-opacity-5 hover-lift text-decoration-none h-100">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-warning rounded-circle p-3 me-3">
+                                        <i class="fas fa-file-invoice-dollar fa-lg text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="h6 fw-bold mb-1">Nouvelle Facture</h4>
+                                        <p class="text-muted small mb-0">Générer une facture</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden h-100">
+            <div class="card-header bg-white py-4 border-bottom">
+                <h2 class="h5 fw-semibold mb-0">
+                    <i class="fas fa-clock me-2 text-info"></i>
+                    Prochains RDV
+                </h2>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for rdv in prochains_rdv|slice:":5" %}
+                    <div class="list-group-item border-0 py-3 px-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-semibold mb-1">{{ rdv.patient.utilisateur.get_full_name }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-user-md me-1"></i>Dr. {{ rdv.medecin.last_name }}
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-light text-dark border">{{ rdv.date|date:"H:i" }}</span>
+                                <small class="text-muted d-block">{{ rdv.date|date:"d/m" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-check fa-2x text-muted opacity-25 mb-3"></i>
+                        <p class="text-muted small mb-0">Aucun rendez-vous à venir</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer bg-white py-3 border-top text-center">
+                <a href="/rendezvous/" class="btn btn-outline-primary btn-sm rounded-pill">
+                    <i class="fas fa-calendar-alt me-2"></i>Voir l'agenda complet
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications & Alerts -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-white py-4 border-bottom">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="h5 fw-semibold mb-0">
+                            <i class="fas fa-bell me-2 text-warning"></i>
+                            Alertes & Notifications
+                        </h2>
+                    </div>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ alertes_total|default:"0" }}</span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="row g-0">
+                    <!-- Alertes Stock -->
+                    <div class="col-md-4 border-end">
+                        <div class="p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-danger bg-opacity-10 rounded-circle p-2 me-3">
+                                    <i class="fas fa-pills text-danger"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 fw-bold mb-0">Stock Pharmacie</h4>
+                                    <small class="text-muted">{{ medicaments_faible_stock|length }} alerte(s)</small>
+                                </div>
+                            </div>
+                            {% if medicaments_faible_stock %}
+                            <div class="list-group list-group-flush">
+                                {% for med in medicaments_faible_stock|slice:":2" %}
+                                <div class="list-group-item border-0 px-0 py-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-medium">{{ med.nom|truncatechars:20 }}</span>
+                                        <span class="badge bg-danger rounded-pill">{{ med.stock }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <a href="/pharmacie/" class="btn btn-outline-danger btn-sm rounded-pill mt-3 w-100">
+                                <i class="fas fa-boxes me-1"></i>Vérifier le stock
+                            </a>
+                            {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-check-circle fa-2x text-success opacity-25 mb-2"></i>
+                                <p class="text-muted small mb-0">Stock optimal</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Factures en attente -->
+                    <div class="col-md-4 border-end">
+                        <div class="p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-warning bg-opacity-10 rounded-circle p-2 me-3">
+                                    <i class="fas fa-file-invoice-dollar text-warning"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 fw-bold mb-0">Factures en attente</h4>
+                                    <small class="text-muted">{{ factures_attente|length }} facture(s)</small>
+                                </div>
+                            </div>
+                            {% if factures_attente %}
+                            <div class="list-group list-group-flush">
+                                {% for facture in factures_attente|slice:":2" %}
+                                <div class="list-group-item border-0 px-0 py-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-medium">#{{ facture.id }}</span>
+                                        <span class="text-danger fw-bold">{{ facture.montant }} €</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <a href="/factures/" class="btn btn-outline-warning btn-sm rounded-pill mt-3 w-100">
+                                <i class="fas fa-credit-card me-1"></i>Gérer les paiements
+                            </a>
+                            {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-check-circle fa-2x text-success opacity-25 mb-2"></i>
+                                <p class="text-muted small mb-0">Toutes les factures sont payées</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- RDV à confirmer -->
+                    <div class="col-md-4">
+                        <div class="p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                    <i class="fas fa-calendar-exclamation text-info"></i>
+                                </div>
+                                <div>
+                                    <h4 class="h6 fw-bold mb-0">RDV à confirmer</h4>
+                                    <small class="text-muted">{{ rdv_a_confirmer|length }} rendez-vous</small>
+                                </div>
+                            </div>
+                            {% if rdv_a_confirmer %}
+                            <div class="list-group list-group-flush">
+                                {% for rdv in rdv_a_confirmer|slice:":2" %}
+                                <div class="list-group-item border-0 px-0 py-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-medium">{{ rdv.patient.utilisateur.first_name|slice:":1" }}. {{ rdv.patient.utilisateur.last_name }}</span>
+                                        <span class="text-muted">{{ rdv.date|date:"d/m" }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <a href="/rendezvous/?statut=en_attente" class="btn btn-outline-info btn-sm rounded-pill mt-3 w-100">
+                                <i class="fas fa-check-circle me-1"></i>Confirmer les RDV
+                            </a>
+                            {% else %}
+                            <div class="text-center py-3">
+                                <i class="fas fa-check-circle fa-2x text-success opacity-25 mb-2"></i>
+                                <p class="text-muted small mb-0">Tous les RDV sont confirmés</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh des alertes (simulation)
+function refreshAlerts() {
+    // Ici, vous feriez une requête AJAX pour récupérer les nouvelles alertes
+    console.log('Actualisation des alertes...');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Animation des cartes au survol
+    const cards = document.querySelectorAll('.hover-lift');
+    cards.forEach(card => {
+        card.style.transition = 'transform 0.2s ease';
+        card.addEventListener('mouseenter', () => {
+            card.style.transform = 'translateY(-5px)';
+        });
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Animation d'entrée
+    const elements = document.querySelectorAll('.card, .hero-section');
+    elements.forEach((element, index) => {
+        element.style.opacity = '0';
+        element.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            element.style.transition = 'all 0.5s ease';
+            element.style.opacity = '1';
+            element.style.transform = 'translateY(0)';
+        }, 100 * index);
+    });
+    
+    // Rafraîchir toutes les 2 minutes
+    setInterval(refreshAlerts, 120000);
+    
+    // Effet de gradient animé pour la hero section
+    const heroSection = document.querySelector('.hero-section');
+    if (heroSection) {
+        let hue = 210;
+        setInterval(() => {
+            hue = (hue + 0.1) % 360;
+            heroSection.style.background = `linear-gradient(135deg, hsl(${hue}, 100%, 50%), hsl(${(hue + 30) % 360}, 100%, 50%))`;
+        }, 100);
+    }
+});
+</script>
+
+<style>
+/* Styles spécifiques à la page d'accueil */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #4dabf7 100%);
+}
+
+.text-white-80 {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+}
+
+.action-card {
+    transition: all 0.2s ease;
+}
+
+.action-card:hover {
+    background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    transform: translateY(-3px);
+}
+
+/* Animation pour les statistiques */
+@keyframes countUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.h2.fw-bold {
+    animation: countUp 0.8s ease-out;
+}
+</style>
+{% endblock %}
